@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nomado — Trip Planner</title>
+    <meta
+      name="description"
+      content="Plan trips across India with day-by-day itineraries, honest INR cost estimates, budget warnings, popular routes, and official booking links."
+    />
+    <meta property="og:title" content="Nomado — Trip Planner" />
+    <meta
+      property="og:description"
+      content="Plan trips across India with day-by-day itineraries, honest INR cost estimates, budget warnings, popular routes, and official booking links."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="theme-color" content="#EDE3D2" id="nomado-theme-color" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('nomado_preferences_v1');
+          var theme = 'system';
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && (parsed.theme === 'dark' || parsed.theme === 'light' || parsed.theme === 'system')) {
+              theme = parsed.theme;
+            }
+          }
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = theme === 'dark' || (theme === 'system' && prefersDark);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.backgroundColor = '#0F1C1E';
+            var meta = document.getElementById('nomado-theme-color');
+            if (meta) meta.setAttribute('content', '#0F1C1E');
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.backgroundColor = '#EDE3D2';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#EDE3D2] text-[#1F2A2E] dark:bg-[#0F1C1E] dark:text-[#EDE3D2] antialiased selection:bg-[#14575C]/20 dark:selection:bg-[#4FA3A5]/30 selection:text-[#1F2A2E] dark:selection:text-[#EDE3D2]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

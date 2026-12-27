@@ -1,0 +1,194 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidSavedTrip(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'tripTitle',
+          'startingCity',
+          'destination',
+          'days',
+          'travellers',
+          'budgetInr',
+          'travelStyle',
+          'foodPreference',
+          'totalEstimatedInr',
+          'isBudgetLow',
+          'tripInput',
+          'itinerary',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'tripTitle',
+          'startingCity',
+          'destination',
+          'days',
+          'travellers',
+          'budgetInr',
+          'travelStyle',
+          'foodPreference',
+          'totalEstimatedInr',
+          'isBudgetLow',
+          'tripInput',
+          'itinerary',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.tripTitle is string
+        && data.tripTitle.size() >= 1
+        && data.tripTitle.size() <= 120
+        && data.startingCity is string
+        && data.startingCity.size() >= 1
+        && data.startingCity.size() <= 80
+        && data.destination is string
+        && data.destination.size() >= 1
+        && data.destination.size() <= 80
+        && data.days is int
+        && data.days >= 1
+        && data.days <= 10
+        && data.travellers is int
+        && data.travellers >= 1
+        && data.travellers <= 20
+        && data.budgetInr is number
+        && data.budgetInr >= 500
+        && data.budgetInr <= 5000000
+        && data.travelStyle is string
+        && data.travelStyle in ['relaxed', 'packed', 'adventure', 'family']
+        && data.foodPreference is string
+        && data.foodPreference.size() >= 1
+        && data.foodPreference.size() <= 80
+        && data.totalEstimatedInr is number
+        && data.totalEstimatedInr >= 0
+        && data.totalEstimatedInr <= 10000000
+        && data.isBudgetLow is bool
+        && data.tripInput is map
+        && data.tripInput.keys().hasAll([
+          'startingCity',
+          'destination',
+          'days',
+          'travellers',
+          'budgetInr',
+          'travelStyle',
+          'foodPreference'
+        ])
+        && data.tripInput.keys().hasOnly([
+          'startingCity',
+          'destination',
+          'days',
+          'travellers',
+          'budgetInr',
+          'travelStyle',
+          'foodPreference'
+        ])
+        && data.itinerary is map
+        && data.itinerary.keys().hasAll([
+          'tripTitle',
+          'overview',
+          'bestTimeNote',
+          'suggestedTransportMode',
+          'days',
+          'costBreakdown',
+          'budgetAssessment',
+          'generatedAt'
+        ])
+        && data.itinerary.keys().hasOnly([
+          'tripTitle',
+          'overview',
+          'bestTimeNote',
+          'suggestedTransportMode',
+          'days',
+          'costBreakdown',
+          'budgetAssessment',
+          'generatedAt'
+        ])
+        && data.itinerary.days is list
+        && data.itinerary.days.size() >= 1
+        && data.itinerary.days.size() <= 10
+        && data.itinerary.days[0] is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/savedTrips/{tripId} {
+      allow get: if isValidId(userId) && isValidId(tripId) && isOwner(userId);
+      allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidId(tripId)
+        && isOwner(userId)
+        && isValidSavedTrip(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidId(tripId)
+        && isOwner(userId)
+        && isValidSavedTrip(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'tripTitle',
+          'startingCity',
+          'destination',
+          'days',
+          'travellers',
+          'budgetInr',
+          'travelStyle',
+          'foodPreference',
+          'totalEstimatedInr',
+          'isBudgetLow',
+          'tripInput',
+          'itinerary',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified()
+        && isValidId(userId)
+        && isValidId(tripId)
+        && isOwner(userId);
+    }
+  }
+}

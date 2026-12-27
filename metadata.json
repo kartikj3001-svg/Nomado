@@ -1,0 +1,6 @@
+{
+  "name": "Nomado — Trip Planner",
+  "description": "Design your golden hour journey with an interactive 3D route globe, day-by-day itineraries, food picks, INR budget insights, and one-tap day swaps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

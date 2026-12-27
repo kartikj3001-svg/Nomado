@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "SavedTrip": {
+      "title": "SavedTrip",
+      "description": "A user's saved Nomado trip itinerary stored privately under their user ID.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner; must match path userId and request.auth.uid.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tripTitle": {
+          "type": "string",
+          "description": "Display title of the saved trip.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "startingCity": {
+          "type": "string",
+          "description": "Origin city name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "destination": {
+          "type": "string",
+          "description": "Destination city or region name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "days": {
+          "type": "integer",
+          "description": "Trip duration in days (1-10)."
+        },
+        "travellers": {
+          "type": "integer",
+          "description": "Number of travellers (1-20)."
+        },
+        "budgetInr": {
+          "type": "number",
+          "description": "User target total budget in INR."
+        },
+        "travelStyle": {
+          "type": "string",
+          "description": "Selected travel style.",
+          "enum": ["relaxed", "packed", "adventure", "family"]
+        },
+        "foodPreference": {
+          "type": "string",
+          "description": "Food preference label.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "totalEstimatedInr": {
+          "type": "number",
+          "description": "Estimated total trip cost in INR."
+        },
+        "isBudgetLow": {
+          "type": "boolean",
+          "description": "Whether the estimated total exceeds the user budget."
+        },
+        "tripInput": {
+          "type": "object",
+          "description": "Original structured trip input parameters."
+        },
+        "itinerary": {
+          "type": "object",
+          "description": "Full structured day-by-day itinerary map with cost breakdown and budget assessment."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write."
+        }
+      },
+      "required": [
+        "ownerId",
+        "tripTitle",
+        "startingCity",
+        "destination",
+        "days",
+        "travellers",
+        "budgetInr",
+        "travelStyle",
+        "foodPreference",
+        "totalEstimatedInr",
+        "isBudgetLow",
+        "tripInput",
+        "itinerary",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/savedTrips/{tripId}": {
+      "schema": { "$ref": "#/entities/SavedTrip" },
+      "description": "Private collection of trips saved by an authenticated user. Strictly isolated per userId."
+    }
+  }
+}
