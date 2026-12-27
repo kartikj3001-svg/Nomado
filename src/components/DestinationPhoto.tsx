@@ -3,22 +3,24 @@ import { MapPin } from 'lucide-react';
 
 export interface PhotoMeta {
   url: string;
+  fallbackUrl?: string;
   alt: string;
   photographer: string;
   license: string;
   licenseUrl?: string;
   creditLabel: string;
   creditUrl: string;
-  source: 'unsplash' | 'pexels' | 'wikimedia';
+  source: 'wikimedia' | 'unsplash';
 }
 
-const SESSION_CACHE_PREFIX = 'nomado_real_photo_v2:';
-const memoryCache = new Map<string, PhotoMeta | null>();
+// Bumped to v3 to discard any stale null entries cached previously
+const SESSION_CACHE_PREFIX = 'nomado_real_photo_v3:';
+const memoryCache = new Map<string, PhotoMeta>();
 const inflightRequests = new Map<string, Promise<PhotoMeta | null>>();
 
 let activeCount = 0;
 const queue: Array<() => void> = [];
-const MAX_CONCURRENT = 4;
+const MAX_CONCURRENT = 3;
 
 function runQueued<T>(task: () => Promise<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -37,20 +39,24 @@ function runQueued<T>(task: () => Promise<T>): Promise<T> {
   });
 }
 
-function readCachedPhoto(key: string): PhotoMeta | null | undefined {
-  if (memoryCache.has(key)) return memoryCache.get(key);
+function readCachedPhoto(key: string): PhotoMeta | undefined {
+  const mem = memoryCache.get(key);
+  if (mem?.url) return mem;
   try {
     const raw = window.sessionStorage.getItem(SESSION_CACHE_PREFIX + key);
     if (!raw) return undefined;
     const parsed = JSON.parse(raw) as PhotoMeta | null;
-    memoryCache.set(key, parsed);
-    return parsed;
+    if (parsed?.url) {
+      memoryCache.set(key, parsed);
+      return parsed;
+    }
   } catch {
-    return undefined;
+    // Ignore storage issues
   }
+  return undefined;
 }
 
-function writeCachedPhoto(key: string, value: PhotoMeta | null) {
+function writeCachedPhoto(key: string, value: PhotoMeta) {
   memoryCache.set(key, value);
   try {
     window.sessionStorage.setItem(SESSION_CACHE_PREFIX + key, JSON.stringify(value));
@@ -64,7 +70,7 @@ async function fetchRealDestinationPhoto(query: string): Promise<PhotoMeta | nul
   if (!key) return null;
 
   const cached = readCachedPhoto(key);
-  if (cached !== undefined) return cached;
+  if (cached) return cached;
 
   const existing = inflightRequests.get(key);
   if (existing) return existing;
@@ -72,16 +78,15 @@ async function fetchRealDestinationPhoto(query: string): Promise<PhotoMeta | nul
   const promise = runQueued(async () => {
     try {
       const resp = await fetch(`/api/photos/destination?q=${encodeURIComponent(query.trim())}`);
-      if (!resp.ok) throw new Error('Photo lookup failed');
+      if (!resp.ok) return null;
       const data = (await resp.json()) as { photo?: PhotoMeta | null };
       if (data.photo?.url) {
         writeCachedPhoto(key, data.photo);
         return data.photo;
       }
     } catch {
-      // Plain colour placeholder below
+      // Do NOT cache transient failures so the next visit retries cleanly
     }
-    writeCachedPhoto(key, null);
     return null;
   }).finally(() => {
     inflightRequests.delete(key);
@@ -129,13 +134,9 @@ export function DestinationPhoto({
   const lookupKey = lookup.toLowerCase();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(eager);
-  const [photo, setPhoto] = useState<PhotoMeta | null>(() => {
-    const cached = readCachedPhoto(lookupKey);
-    return cached ?? null;
-  });
-  const [loading, setLoading] = useState(() => {
-    return readCachedPhoto(lookupKey) === undefined;
-  });
+  const [photo, setPhoto] = useState<PhotoMeta | null>(() => readCachedPhoto(lookupKey) ?? null);
+  const [loading, setLoading] = useState(() => !readCachedPhoto(lookupKey));
+  const [useFallback, setUseFallback] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
@@ -165,9 +166,11 @@ export function DestinationPhoto({
   useEffect(() => {
     if (!inView) return;
     let active = true;
+    setUseFallback(false);
     setImgFailed(false);
+
     const cached = readCachedPhoto(lookupKey);
-    if (cached !== undefined) {
+    if (cached) {
       setPhoto(cached);
       setLoading(false);
       onPhotoLoaded?.(cached);
@@ -187,23 +190,44 @@ export function DestinationPhoto({
     };
   }, [inView, lookup, lookupKey, onPhotoLoaded]);
 
+  const toDisplayUrl = (rawUrl: string, source: PhotoMeta['source']) => {
+    if (source === 'wikimedia' && /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\//i.test(rawUrl)) {
+      return `/api/photos/image?url=${encodeURIComponent(rawUrl)}`;
+    }
+    return rawUrl;
+  };
+
   const swatchClass = pickPlaceholderSwatch(destination);
-  const displayPhoto = !imgFailed ? photo : null;
+  const rawActiveSrc = photo
+    ? useFallback && photo.fallbackUrl
+      ? photo.fallbackUrl
+      : photo.url
+    : null;
+  const activeSrc = photo && rawActiveSrc ? toDisplayUrl(rawActiveSrc, photo.source) : null;
+  const displayPhoto = !imgFailed && activeSrc ? photo : null;
+
+  const handleImageError = () => {
+    if (photo?.fallbackUrl && !useFallback) {
+      setUseFallback(true);
+    } else {
+      setImgFailed(true);
+    }
+  };
 
   return (
     <div
       ref={containerRef}
       className={`relative w-full ${aspectClass} overflow-hidden ${swatchClass} ${className}`}
     >
-      {displayPhoto ? (
+      {displayPhoto && activeSrc ? (
         <>
           <img
-            src={displayPhoto.url}
+            src={activeSrc}
             alt={displayPhoto.alt}
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
+            onError={handleImageError}
             className="w-full h-full object-cover"
           />
           {!hideCredit && displayPhoto.creditLabel && (
