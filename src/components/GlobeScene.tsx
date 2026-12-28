@@ -97,7 +97,7 @@ function NightStars({ count = 90 }: { count?: number }) {
   return (
     <points geometry={geo}>
       <pointsMaterial
-        color="#EDE3D2"
+        color="#EFE4CF"
         size={0.032}
         transparent
         opacity={0.55}
@@ -176,13 +176,13 @@ function GlobeRig({
 
   const cloudDefs = useMemo(() => {
     const base: Array<{ lat: number; lon: number; radius: number; scale: number; tint: number }> = [
-      { lat: 24, lon: 62, radius: GLOBE_RADIUS + 0.19, scale: 0.72, tint: isDark ? 0x355358 : 0xf6f0e4 },
-      { lat: -10, lon: 88, radius: GLOBE_RADIUS + 0.21, scale: 0.64, tint: isDark ? 0x2a4549 : 0xdce6dc },
-      { lat: 42, lon: 112, radius: GLOBE_RADIUS + 0.22, scale: 0.68, tint: isDark ? 0x416166 : 0xf6f0e4 },
-      { lat: 8, lon: 22, radius: GLOBE_RADIUS + 0.2, scale: 0.62, tint: isDark ? 0x2f4d52 : 0xcfdccf },
-      { lat: -28, lon: 48, radius: GLOBE_RADIUS + 0.21, scale: 0.58, tint: isDark ? 0x355358 : 0xf6f0e4 },
-      { lat: 36, lon: -18, radius: GLOBE_RADIUS + 0.22, scale: 0.66, tint: isDark ? 0x2a4549 : 0xdce6dc },
-      { lat: 14, lon: -95, radius: GLOBE_RADIUS + 0.2, scale: 0.6, tint: isDark ? 0x416166 : 0xf6f0e4 },
+      { lat: 24, lon: 62, radius: GLOBE_RADIUS + 0.19, scale: 0.72, tint: isDark ? 0x3b4c41 : 0xf6efe0 },
+      { lat: -10, lon: 88, radius: GLOBE_RADIUS + 0.21, scale: 0.64, tint: isDark ? 0x2a3830 : 0xd5dccb },
+      { lat: 42, lon: 112, radius: GLOBE_RADIUS + 0.22, scale: 0.68, tint: isDark ? 0x46594c : 0xf6efe0 },
+      { lat: 8, lon: 22, radius: GLOBE_RADIUS + 0.2, scale: 0.62, tint: isDark ? 0x324238 : 0xa8b89a },
+      { lat: -28, lon: 48, radius: GLOBE_RADIUS + 0.21, scale: 0.58, tint: isDark ? 0x3b4c41 : 0xf6efe0 },
+      { lat: 36, lon: -18, radius: GLOBE_RADIUS + 0.22, scale: 0.66, tint: isDark ? 0x2a3830 : 0xe2d4b8 },
+      { lat: 14, lon: -95, radius: GLOBE_RADIUS + 0.2, scale: 0.6, tint: isDark ? 0x46594c : 0xf6efe0 },
     ];
     return isCompact ? base.slice(0, 4) : base;
   }, [isCompact, isDark]);
@@ -304,16 +304,16 @@ function GlobeRig({
     <>
       {isDark ? (
         <>
-          <ambientLight intensity={0.68} color="#8FB5BA" />
-          <directionalLight position={[5, 4, 5]} intensity={1.15} color="#CFE7EA" />
-          <directionalLight position={[-4, -2, 3]} intensity={0.55} color="#D9825F" />
+          <ambientLight intensity={0.72} color="#B8C4B0" />
+          <directionalLight position={[5, 4, 5]} intensity={1.18} color="#EFE4CF" />
+          <directionalLight position={[-4, -2, 3]} intensity={0.55} color="#E3A21A" />
           <NightStars count={isCompact ? 50 : 90} />
         </>
       ) : (
         <>
-          <ambientLight intensity={1.3} color="#F6F0E4" />
-          <directionalLight position={[5, 4, 5]} intensity={1.35} color="#FFF9EE" />
-          <directionalLight position={[-4, -2, 3]} intensity={0.65} color="#CFDCCF" />
+          <ambientLight intensity={1.28} color="#F6EFE0" />
+          <directionalLight position={[5, 4, 5]} intensity={1.38} color="#FFF8EC" />
+          <directionalLight position={[-4, -2, 3]} intensity={0.62} color="#A8B89A" />
         </>
       )}
 
@@ -324,7 +324,7 @@ function GlobeRig({
             map={globeTexture}
             roughness={isDark ? 0.72 : 0.82}
             metalness={isDark ? 0.14 : 0.05}
-            emissive={isDark ? '#0B2327' : '#000000'}
+            emissive={isDark ? '#0D1410' : '#000000'}
             emissiveIntensity={isDark ? 0.35 : 0}
           />
         </mesh>
@@ -336,26 +336,26 @@ function GlobeRig({
         <mesh ref={orbitRing1Ref} rotation={[Math.PI * 0.36, Math.PI * 0.16, 0]}>
           <torusGeometry args={[GLOBE_RADIUS + 0.42, 0.012, 10, isCompact ? 64 : 112]} />
           <meshStandardMaterial
-            color={isDark ? '#4FA3A5' : '#4E6E5D'}
-            emissive={isDark ? '#4FA3A5' : '#000000'}
-            emissiveIntensity={isDark ? 0.35 : 0}
+            color={isDark ? '#8EA380' : '#4A5F46'}
+            emissive={isDark ? '#8EA380' : '#000000'}
+            emissiveIntensity={isDark ? 0.25 : 0}
             roughness={0.5}
             metalness={0.22}
             transparent
-            opacity={isDark ? 0.6 : 0.72}
+            opacity={isDark ? 0.62 : 0.72}
           />
         </mesh>
 
         <mesh ref={orbitRing2Ref} rotation={[-Math.PI * 0.3, Math.PI * 0.28, Math.PI * 0.1]}>
           <torusGeometry args={[GLOBE_RADIUS + 0.56, 0.0085, 10, isCompact ? 64 : 112]} />
           <meshStandardMaterial
-            color={isDark ? '#D9825F' : '#C4653F'}
-            emissive={isDark ? '#D9825F' : '#000000'}
-            emissiveIntensity={isDark ? 0.3 : 0}
+            color={isDark ? '#D67A82' : '#5A1E24'}
+            emissive={isDark ? '#D67A82' : '#000000'}
+            emissiveIntensity={isDark ? 0.25 : 0}
             roughness={0.48}
             metalness={0.22}
             transparent
-            opacity={isDark ? 0.58 : 0.58}
+            opacity={isDark ? 0.55 : 0.58}
           />
         </mesh>
 
@@ -367,22 +367,22 @@ function GlobeRig({
 
         <mesh geometry={routeData.geo}>
           <meshBasicMaterial
-            color={isDark ? '#D9825F' : '#C4653F'}
+            color={isDark ? '#E3A21A' : '#E3A21A'}
             transparent
-            opacity={isLoading ? 0.85 : 0.98}
+            opacity={isLoading ? 0.88 : 0.98}
           />
         </mesh>
 
         {routeData.startPos && (
           <mesh position={routeData.startPos}>
             <sphereGeometry args={[0.044, 14, 14]} />
-            <meshBasicMaterial color={isDark ? '#4FA3A5' : '#14575C'} />
+            <meshBasicMaterial color={isDark ? '#8EA380' : '#EFE4CF'} />
           </mesh>
         )}
         {routeData.endPos && (
           <mesh position={routeData.endPos}>
             <sphereGeometry args={[0.046, 14, 14]} />
-            <meshBasicMaterial color={isDark ? '#D9825F' : '#C4653F'} />
+            <meshBasicMaterial color={isDark ? '#E3A21A' : '#5A1E24'} />
           </mesh>
         )}
 

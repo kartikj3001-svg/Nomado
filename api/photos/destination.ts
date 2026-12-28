@@ -1,6 +1,6 @@
-import { enforceMethod, getQueryParam, sendJson } from '../_lib/http.js';
-import type { ServerlessRequest, ServerlessResponse } from '../_lib/http.js';
-import { lookupDestinationPhoto } from '../_lib/photos.js';
+import { enforceMethod, getQueryParam, sendJson } from '../_lib/http.ts';
+import type { ServerlessRequest, ServerlessResponse } from '../_lib/http.ts';
+import { lookupDestinationPhoto } from '../_lib/photos.ts';
 
 export default async function handler(
   req: ServerlessRequest,

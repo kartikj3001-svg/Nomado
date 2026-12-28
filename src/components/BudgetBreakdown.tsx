@@ -39,9 +39,9 @@ export function BudgetBreakdown({
       label: 'Travel',
       amount: costBreakdown.travelInr,
       note: costBreakdown.travelNote,
-      hex: isDark ? '#4FA3A5' : '#14575C',
-      textClass: 'text-[#14575C]',
-      bgClass: 'bg-[#14575C]/10',
+      hex: isDark ? '#E3A21A' : '#5A1E24',
+      textClass: 'text-[#5A1E24]',
+      bgClass: 'bg-[#5A1E24]/10',
       Icon: TrainFront,
     },
     {
@@ -49,9 +49,9 @@ export function BudgetBreakdown({
       label: 'Stay',
       amount: costBreakdown.stayInr,
       note: costBreakdown.stayNote,
-      hex: isDark ? '#8AB8AF' : '#5B7C6F',
-      textClass: 'text-[#4A685C]',
-      bgClass: 'bg-[#5B7C6F]/12',
+      hex: isDark ? '#8EA380' : '#4A5F46',
+      textClass: 'text-[#4A5F46]',
+      bgClass: 'bg-[#4A5F46]/12',
       Icon: BedDouble,
     },
     {
@@ -59,9 +59,9 @@ export function BudgetBreakdown({
       label: 'Food',
       amount: costBreakdown.foodInr,
       note: costBreakdown.foodNote,
-      hex: isDark ? '#E2B771' : '#B88A44',
-      textClass: 'text-[#8F6930]',
-      bgClass: 'bg-[#B88A44]/14',
+      hex: isDark ? '#F0BC4D' : '#E3A21A',
+      textClass: 'text-[#8F6309]',
+      bgClass: 'bg-[#E3A21A]/18',
       Icon: Utensils,
     },
     {
@@ -69,9 +69,9 @@ export function BudgetBreakdown({
       label: 'Activities',
       amount: costBreakdown.activitiesInr,
       note: costBreakdown.activitiesNote,
-      hex: isDark ? '#D9825F' : '#C4653F',
-      textClass: 'text-[#C4653F]',
-      bgClass: 'bg-[#C4653F]/12',
+      hex: isDark ? '#D67A82' : '#7B2B33',
+      textClass: 'text-[#7B2B33]',
+      bgClass: 'bg-[#5A1E24]/12',
       Icon: Compass,
     },
   ];
@@ -101,22 +101,22 @@ export function BudgetBreakdown({
   const isTight = budgetAssessment.isTight;
 
   const bannerClasses = isLow
-    ? 'bg-[#EFE0D5] border-[#C4653F]/40 text-[#1F2A2E]'
+    ? 'bg-[#EFE0DC] border-[#5A1E24]/35 text-[#1E2A24]'
     : isTight
-      ? 'bg-[#EAE0CC] border-[#B88A44]/40 text-[#1F2A2E]'
-      : 'bg-[#CFDCCF] border-[#14575C]/25 text-[#1F2A2E]';
+      ? 'bg-[#F3EAD4] border-[#E3A21A]/45 text-[#1E2A24]'
+      : 'bg-[#A8B89A]/35 border-[#4A5F46]/30 text-[#1E2A24]';
 
   const iconColor = isLow
-    ? 'text-[#C4653F]'
+    ? 'text-[#7B2B33]'
     : isTight
-      ? 'text-[#9E733B]'
-      : 'text-[#14575C]';
+      ? 'text-[#8F6309]'
+      : 'text-[#4A5F46]';
 
   const meterHex = isLow
-    ? isDark ? '#D9825F' : '#C4653F'
+    ? isDark ? '#D67A82' : '#5A1E24'
     : isTight
-      ? isDark ? '#E2B771' : '#B88A44'
-      : isDark ? '#4FA3A5' : '#14575C';
+      ? isDark ? '#F0BC4D' : '#E3A21A'
+      : isDark ? '#8EA380' : '#4A5F46';
 
   // Budget meter calculation (clamped visually to 100% track width; when over budget, marker shows where user budget sits)
   const userBudget = Math.max(1, budgetAssessment.userBudgetInr);
@@ -154,14 +154,14 @@ export function BudgetBreakdown({
             </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <h2 className="font-display text-lg sm:text-xl font-bold leading-snug text-[#1F2A2E]">
+                <h2 className="font-display text-lg sm:text-xl leading-snug text-[#1E2A24]">
                   {budgetAssessment.headline}
                 </h2>
                 <span className={`text-xs font-semibold ${iconColor}`}>
                   {isLow ? 'Budget warning' : isTight ? 'Slim buffer' : 'On target'}
                 </span>
               </div>
-              <p className="text-sm leading-relaxed text-[#1F2A2E]/78 max-w-2xl">
+              <p className="text-sm leading-relaxed text-[#1E2A24]/78 max-w-2xl">
                 {budgetAssessment.explanation}
               </p>
             </div>
@@ -170,7 +170,7 @@ export function BudgetBreakdown({
           <button
             type="button"
             onClick={onEditBudget}
-            className="press-btn self-start sm:self-center min-h-[40px] px-4 rounded-xl bg-[#14575C] hover:bg-[#0F4549] text-[#F6F0E4] text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="press-btn self-start sm:self-center min-h-[40px] px-5 rounded-full bg-[#5A1E24] hover:bg-[#46161B] text-[#EFE4CF] text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Adjust budget
           </button>
@@ -178,14 +178,14 @@ export function BudgetBreakdown({
 
         {/* Animated Budget Meter */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums text-[#1F2A2E]/80">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums text-[#1E2A24]/80">
             <span>
               Est. {formatInr(costBreakdown.totalEstimatedInr)}{' '}
-              <span className={iconColor}>({rawPct}% of your budget)</span>
+              <span className={iconColor}>({rawPct}% of budget)</span>
             </span>
-            <span>Your budget: {formatInr(userBudget)}</span>
+            <span>Budget: {formatInr(userBudget)}</span>
           </div>
-          <div className="relative h-3.5 w-full rounded-full bg-[#1F2A2E]/12 overflow-hidden">
+          <div className="relative h-3.5 w-full rounded-full bg-[#1E2A24]/12 overflow-hidden">
             <motion.div
               initial={reduceMotion ? { width: `${barFillPct}%` } : { width: '0%' }}
               whileInView={{ width: `${barFillPct}%` }}
@@ -198,26 +198,26 @@ export function BudgetBreakdown({
               <div
                 style={{ left: `${budgetMarkPct}%` }}
                 aria-hidden="true"
-                className="absolute inset-y-0 w-0.5 bg-[#1F2A2E]/75"
+                className="absolute inset-y-0 w-0.5 bg-[#1E2A24]/75"
               />
             )}
           </div>
-          <div className="flex items-center justify-between text-[11px] text-[#1F2A2E]/65 tabular-nums">
+          <div className="flex items-center justify-between text-[11px] text-[#1E2A24]/65 tabular-nums">
             <span>₹0</span>
             <span>
               {overBudget
-                ? `Your ₹${Math.round(userBudget).toLocaleString('en-IN')} limit marked on bar`
-                : `${formatInr(Math.max(0, userBudget - costBreakdown.totalEstimatedInr))} cushion remaining`}
+                ? `₹${Math.round(userBudget).toLocaleString('en-IN')} limit marked`
+                : `${formatInr(Math.max(0, userBudget - costBreakdown.totalEstimatedInr))} cushion left`}
             </span>
           </div>
         </div>
 
         {budgetAssessment.savingTips.length > 0 && (isLow || isTight) && (
-          <div className="pt-4 border-t border-[#1F2A2E]/10">
-            <p className="text-xs font-semibold text-[#1F2A2E]/70 mb-2.5">
-              Ways to stretch this budget:
+          <div className="pt-4 border-t border-[#1E2A24]/10">
+            <p className="text-xs font-semibold text-[#1E2A24]/70 mb-2.5">
+              Ways to stretch this budget
             </p>
-            <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm leading-snug text-[#1F2A2E]/85">
+            <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm leading-snug text-[#1E2A24]/85">
               {budgetAssessment.savingTips.map((tip, idx) => (
                 <li key={idx} className="flex items-start gap-2">
                   <span className={`font-bold tabular-nums shrink-0 ${iconColor}`}>
@@ -235,16 +235,16 @@ export function BudgetBreakdown({
       <div className="card-surface rounded-2xl p-5 sm:p-7">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
           <div>
-            <h3 className="font-display text-2xl font-bold text-[#1F2A2E]">
-              Estimated cost breakdown
+            <h3 className="font-display text-2xl text-[#1E2A24]">
+              Cost breakdown
             </h3>
-            <p className="text-sm text-[#1F2A2E]/68 mt-0.5 tabular-nums">
-              Estimates in INR for {travellers} traveller{travellers > 1 ? 's' : ''} · {days} day{days > 1 ? 's' : ''} · Est. {formatInr(perPersonEst)} / person
+            <p className="text-sm text-[#1E2A24]/68 mt-0.5 tabular-nums">
+              Est. INR · {travellers} traveller{travellers > 1 ? 's' : ''} · {days}d · {formatInr(perPersonEst)} / person
             </p>
           </div>
-          <div className="sm:text-right text-xs text-[#1F2A2E]/68 tabular-nums">
+          <div className="sm:text-right text-xs text-[#1E2A24]/68 tabular-nums">
             Your budget:{' '}
-            <strong className="text-[#1F2A2E] font-semibold">
+            <strong className="text-[#1E2A24] font-semibold">
               {formatInr(budgetAssessment.userBudgetInr)}
             </strong>
           </div>
@@ -264,7 +264,7 @@ export function BudgetBreakdown({
                   cy="105"
                   r={radius}
                   fill="none"
-                  stroke={isDark ? 'rgba(237,227,210,0.12)' : 'rgba(31,42,46,0.08)'}
+                  stroke={isDark ? 'rgba(239,228,207,0.12)' : 'rgba(30,42,36,0.08)'}
                   strokeWidth={strokeWidth}
                 />
                 {segments.map((seg, idx) => {
@@ -308,13 +308,13 @@ export function BudgetBreakdown({
               </svg>
 
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
-                <span className="text-[11px] font-semibold text-[#1F2A2E]/65">
+                <span className="text-[11px] font-semibold text-[#1E2A24]/65">
                   {activeSegment ? `${activeSegment.label} (${activeSegment.pct}%)` : 'Total estimate'}
                 </span>
-                <span className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A2E] tabular-nums leading-tight mt-0.5">
+                <span className="font-display text-2xl sm:text-3xl text-[#1E2A24] tabular-nums leading-tight mt-0.5">
                   {formatInr(activeSegment ? activeSegment.amount : costBreakdown.totalEstimatedInr)}
                 </span>
-                <span className="text-[11px] text-[#C4653F] font-semibold mt-0.5">
+                <span className="text-[11px] text-[#8F6309] font-semibold mt-0.5">
                   Est. INR
                 </span>
               </div>
@@ -334,8 +334,8 @@ export function BudgetBreakdown({
                   onClick={() => setHoveredKey(isActive ? null : seg.key)}
                   className={`press-btn text-left rounded-xl p-4 border cursor-pointer ${
                     isActive
-                      ? 'bg-[#CFDCCF] border-[#14575C]/35'
-                      : 'bg-[#EDE3D2] border-[#1F2A2E]/12 hover:bg-[#E4DAC7]'
+                      ? 'bg-[#A8B89A]/35 border-[#5A1E24]/35'
+                      : 'bg-[#E2D4B8] border-[#1E2A24]/12 hover:bg-[#A8B89A]/35'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -345,7 +345,7 @@ export function BudgetBreakdown({
                       >
                         <Icon className="w-4 h-4" />
                       </span>
-                      <span className="text-sm font-semibold text-[#1F2A2E]">
+                      <span className="text-sm font-semibold text-[#1E2A24]">
                         {seg.label}
                       </span>
                     </div>
@@ -353,10 +353,10 @@ export function BudgetBreakdown({
                       {seg.pct}%
                     </span>
                   </div>
-                  <div className="font-display text-xl font-bold text-[#1F2A2E] tabular-nums">
+                  <div className="font-display text-xl text-[#1E2A24] tabular-nums">
                     Est. {formatInr(seg.amount)}
                   </div>
-                  <p className="text-xs text-[#1F2A2E]/68 leading-relaxed mt-1">
+                  <p className="text-xs text-[#1E2A24]/68 leading-relaxed mt-1">
                     {seg.note}
                   </p>
                 </button>

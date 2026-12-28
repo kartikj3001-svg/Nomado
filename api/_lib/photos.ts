@@ -1,4 +1,4 @@
-import { sanitizeText } from './itinerary.js';
+import { sanitizeText } from './itinerary.ts';
 
 export interface DestinationPhotoResponse {
   url: string;

@@ -39,19 +39,19 @@ function buildMapTexture(isDark: boolean, useTrain: boolean): THREE.CanvasTextur
 
   const bg = ctx.createLinearGradient(0, 0, w, h);
   if (isDark) {
-    bg.addColorStop(0, '#132629');
-    bg.addColorStop(0.5, '#172A2D');
-    bg.addColorStop(1, '#102022');
+    bg.addColorStop(0, '#141D18');
+    bg.addColorStop(0.5, '#1A231E');
+    bg.addColorStop(1, '#101613');
   } else {
-    bg.addColorStop(0, '#E3D7C3');
-    bg.addColorStop(0.5, '#EDE3D2');
-    bg.addColorStop(1, '#CFDCCF');
+    bg.addColorStop(0, '#E2D4B8');
+    bg.addColorStop(0.5, '#EFE4CF');
+    bg.addColorStop(1, '#C5D1B9');
   }
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
   // Subtle topographic contours
-  ctx.strokeStyle = isDark ? 'rgba(79, 163, 165, 0.14)' : 'rgba(20, 87, 92, 0.12)';
+  ctx.strokeStyle = isDark ? 'rgba(168, 184, 154, 0.14)' : 'rgba(90, 30, 36, 0.12)';
   ctx.lineWidth = 2;
   for (let i = 0; i < 6; i++) {
     ctx.beginPath();
@@ -64,7 +64,7 @@ function buildMapTexture(isDark: boolean, useTrain: boolean): THREE.CanvasTextur
   }
 
   // Cartographic grid
-  ctx.strokeStyle = isDark ? 'rgba(237, 227, 210, 0.06)' : 'rgba(31, 42, 46, 0.07)';
+  ctx.strokeStyle = isDark ? 'rgba(239, 228, 207, 0.06)' : 'rgba(30, 42, 36, 0.07)';
   ctx.lineWidth = 1;
   for (let x = 64; x < w; x += 64) {
     ctx.beginPath();
@@ -82,11 +82,11 @@ function buildMapTexture(isDark: boolean, useTrain: boolean): THREE.CanvasTextur
   // Subtle terrain corridor tint
   ctx.strokeStyle = useTrain
     ? isDark
-      ? 'rgba(79, 163, 165, 0.2)'
-      : 'rgba(20, 87, 92, 0.16)'
+      ? 'rgba(142, 163, 128, 0.22)'
+      : 'rgba(90, 30, 36, 0.14)'
     : isDark
-      ? 'rgba(217, 130, 95, 0.14)'
-      : 'rgba(196, 101, 63, 0.14)';
+      ? 'rgba(227, 162, 26, 0.16)'
+      : 'rgba(227, 162, 26, 0.22)';
   ctx.lineWidth = 28;
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -176,7 +176,7 @@ function RouteMapContent({
       { pos: [1.5, 1.55, -0.8], scale: 0.9 },
       { pos: [0.1, 1.7, -1.2], scale: 0.8 },
     ];
-    const tint = isDark ? 0x314e52 : 0xf6f0e4;
+    const tint = isDark ? 0x3b4c41 : 0xf6efe0;
     return defs.slice(0, isCompact ? 2 : 3).map((d) => {
       const c = createCloudCluster(d.scale, tint, isDark ? 0.55 : 0.86);
       c.position.set(d.pos[0], d.pos[1], d.pos[2]);
@@ -233,28 +233,28 @@ function RouteMapContent({
     }
   });
 
-  const primaryHex = isDark ? '#4FA3A5' : '#14575C';
-  const accentHex = isDark ? '#D9825F' : '#C4653F';
+  const primaryHex = isDark ? '#8EA380' : '#5A1E24';
+  const accentHex = isDark ? '#E3A21A' : '#E3A21A';
 
   return (
     <>
-      <ambientLight intensity={isDark ? 0.85 : 1.25} color={isDark ? '#B7D4D6' : '#F6F0E4'} />
+      <ambientLight intensity={isDark ? 0.85 : 1.25} color={isDark ? '#B8C4B0' : '#F6EFE0'} />
       <directionalLight
         position={[4, 7, 5]}
         intensity={isDark ? 1.1 : 1.35}
-        color={isDark ? '#CFE7EA' : '#FFF8EC'}
+        color={isDark ? '#EFE4CF' : '#FFF8EC'}
       />
       <directionalLight
         position={[-4, 3, -3]}
         intensity={isDark ? 0.5 : 0.45}
-        color={isDark ? '#D9825F' : '#CFDCCF'}
+        color={isDark ? '#E3A21A' : '#A8B89A'}
       />
 
       <group ref={worldRef} position={[0, -0.35, 0]}>
         {/* Raised terrain map slab */}
         <mesh position={[0, -0.14, 0]}>
           <boxGeometry args={[7.4, 0.28, 3.8]} />
-          <meshStandardMaterial color={isDark ? '#102022' : '#CBBFA9'} roughness={0.85} />
+          <meshStandardMaterial color={isDark ? '#101613' : '#C9B99B'} roughness={0.85} />
         </mesh>
         <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[7.4, 3.8]} />
@@ -265,7 +265,7 @@ function RouteMapContent({
         <mesh position={[-1.4, 0.05, -0.85]} scale={[1.4, 0.35, 1.0]}>
           <dodecahedronGeometry args={[0.6, 0]} />
           <meshStandardMaterial
-            color={isDark ? '#1F373A' : '#CFDCCF'}
+            color={isDark ? '#243029' : '#A8B89A'}
             flatShading
             roughness={0.92}
           />
@@ -273,7 +273,7 @@ function RouteMapContent({
         <mesh position={[1.45, 0.05, 0.95]} scale={[1.25, 0.3, 0.95]}>
           <dodecahedronGeometry args={[0.55, 0]} />
           <meshStandardMaterial
-            color={isDark ? '#213B3E' : '#C4D3C4'}
+            color={isDark ? '#2A3930' : '#96A987'}
             flatShading
             roughness={0.92}
           />
@@ -298,7 +298,7 @@ function RouteMapContent({
               rotation={[0, tie.rotY, 0]}
             >
               <boxGeometry args={[0.26, 0.025, 0.05]} />
-              <meshStandardMaterial color={isDark ? '#A9BAB6' : '#5E4B3C'} roughness={0.85} />
+              <meshStandardMaterial color={isDark ? '#B8C4B0' : '#5A4A3C'} roughness={0.85} />
             </mesh>
           ))}
 
@@ -409,22 +409,22 @@ export default function RouteMap3D({
       aria-label="3D route corridor map"
       className="card-surface rounded-2xl overflow-hidden"
     >
-      <div className="px-5 py-3.5 border-b border-[#1F2A2E]/10 flex flex-wrap items-center justify-between gap-2 bg-[#F6F0E4]">
+      <div className="px-5 py-3.5 border-b border-[#1E2A24]/10 flex flex-wrap items-center justify-between gap-2 bg-[#F6EFE0]">
         <div className="flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-xl bg-[#14575C]/12 text-[#14575C] flex items-center justify-center shrink-0">
+          <span className="w-8 h-8 rounded-xl bg-[#5A1E24]/12 text-[#5A1E24] flex items-center justify-center shrink-0">
             {useTrain ? <TrainFront className="w-4 h-4" /> : <Plane className="w-4 h-4" />}
           </span>
           <div>
-            <h2 className="font-display text-base sm:text-lg font-bold text-[#1F2A2E] leading-tight">
-              3D route map · {startingCity} → {destination}
+            <h2 className="font-display text-base sm:text-lg text-[#1E2A24] leading-tight">
+              {startingCity} → {destination}
             </h2>
-            <p className="text-xs text-[#1F2A2E]/68">
-              {useTrain ? 'Rail corridor animation' : 'Air corridor animation'} · Approx. ~{distanceKm.toLocaleString('en-IN')} km
+            <p className="text-xs text-[#1E2A24]/68">
+              {useTrain ? 'Rail corridor' : 'Air corridor'} · ~{distanceKm.toLocaleString('en-IN')} km
             </p>
           </div>
         </div>
-        <span className="text-[11px] font-medium text-[#1F2A2E]/60">
-          Drag to tilt angle
+        <span className="text-[11px] font-medium text-[#1E2A24]/60">
+          Drag to tilt
         </span>
       </div>
 
@@ -447,7 +447,7 @@ export default function RouteMap3D({
         onPointerCancel={() => {
           dragRef.current.active = false;
         }}
-        className="relative w-full h-[230px] sm:h-[290px] bg-[#EDE3D2] cursor-grab active:cursor-grabbing touch-pan-y select-none"
+        className="relative w-full h-[230px] sm:h-[290px] bg-[#EFE4CF] cursor-grab active:cursor-grabbing touch-pan-y select-none"
       >
         <Canvas
           dpr={isSoftwareGl ? 1 : isCompact ? [1, 1.5] : [1, 2]}
@@ -471,10 +471,10 @@ export default function RouteMap3D({
 
         {/* Accessible city labels anchored cleanly on left & right */}
         <div className="pointer-events-none absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-xs font-semibold">
-          <span className="rounded-lg bg-[#F6F0E4]/92 dark:bg-[#172A2D]/92 border border-[#1F2A2E]/14 px-2.5 py-1 text-[#14575C] shadow-sm">
+          <span className="rounded-full bg-[#F6EFE0]/92 dark:bg-[#1A231E]/92 border border-[#1E2A24]/14 px-3 py-1 text-[#5A1E24] shadow-sm">
             {startingCity}
           </span>
-          <span className="rounded-lg bg-[#F6F0E4]/92 dark:bg-[#172A2D]/92 border border-[#1F2A2E]/14 px-2.5 py-1 text-[#C4653F] shadow-sm">
+          <span className="rounded-full bg-[#F6EFE0]/92 dark:bg-[#1A231E]/92 border border-[#1E2A24]/14 px-3 py-1 text-[#8F6309] shadow-sm">
             {destination}
           </span>
         </div>

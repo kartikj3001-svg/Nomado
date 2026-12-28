@@ -15,19 +15,19 @@ export function PresetStrip({ onSelectPreset, onViewAllRoutes, disabled }: Prese
     <section aria-label="Popular route ideas" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A2E]">
-            Popular routes to start from
+          <h2 className="font-display text-2xl sm:text-3xl text-[#1E2A24]">
+            Start from a route
           </h2>
-          <p className="text-sm text-[#1F2A2E]/70 mt-0.5">
-            Select any route to load it onto the globe and planner
+          <p className="text-sm text-[#1E2A24]/70 mt-0.5">
+            Tap any route to fill the planner.
           </p>
         </div>
         <button
           type="button"
           onClick={onViewAllRoutes}
-          className="press-btn min-h-[40px] px-4 rounded-xl bg-[#F6F0E4] hover:bg-[#CFDCCF] border border-[#1F2A2E]/16 text-[#14575C] text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          className="press-btn min-h-[40px] px-5 rounded-full bg-[#F6EFE0] hover:bg-[#A8B89A]/45 border border-[#1E2A24]/16 text-[#5A1E24] text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
         >
-          <span>Explore 100 popular routes</span>
+          <span>See 100 routes</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
@@ -45,7 +45,7 @@ export function PresetStrip({ onSelectPreset, onViewAllRoutes, disabled }: Prese
                   onSelectPreset(preset);
                 }
               }}
-              className={`group w-full h-full text-left card-surface rounded-2xl overflow-hidden transition-colors hover:border-[#14575C]/45 flex flex-col ${
+              className={`group w-full h-full text-left card-surface rounded-2xl overflow-hidden transition-colors hover:border-[#5A1E24]/45 flex flex-col ${
                 disabled ? 'opacity-60 pointer-events-none' : 'cursor-pointer'
               }`}
             >
@@ -54,19 +54,19 @@ export function PresetStrip({ onSelectPreset, onViewAllRoutes, disabled }: Prese
                 query={preset.photoQuery}
                 aspectClass="aspect-[4/3]"
               />
-              <div className="p-4 flex items-start justify-between gap-2 flex-1 bg-[#F6F0E4]">
+              <div className="p-4 flex items-start justify-between gap-2 flex-1 bg-[#F6EFE0]">
                 <div>
-                  <p className="text-xs font-semibold text-[#C4653F]">
+                  <p className="text-xs font-semibold text-[#8F6309]">
                     {preset.startingCity} → {preset.destination}
                   </p>
-                  <div className="font-display text-lg font-bold text-[#1F2A2E] leading-snug mt-0.5">
+                  <div className="font-display text-lg text-[#1E2A24] leading-snug mt-0.5">
                     {preset.label}
                   </div>
-                  <div className="text-xs text-[#1F2A2E]/68 mt-1 tabular-nums">
+                  <div className="text-xs text-[#1E2A24]/68 mt-1 tabular-nums">
                     {preset.tag} · {preset.travelStyle.charAt(0).toUpperCase() + preset.travelStyle.slice(1)}
                   </div>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#14575C] shrink-0 mt-1" />
+                <ArrowUpRight className="w-4 h-4 text-[#5A1E24] shrink-0 mt-1" />
               </div>
             </div>
           </TiltCard>

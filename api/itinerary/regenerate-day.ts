@@ -1,6 +1,6 @@
-import { enforceMethod, readJsonBody, sendJson } from '../_lib/http.js';
-import type { ServerlessRequest, ServerlessResponse } from '../_lib/http.js';
-import { regenerateDayData } from '../_lib/itinerary.js';
+import { enforceMethod, readJsonBody, sendJson } from '../_lib/http.ts';
+import type { ServerlessRequest, ServerlessResponse } from '../_lib/http.ts';
+import { regenerateDayData } from '../_lib/itinerary.ts';
 
 export default async function handler(
   req: ServerlessRequest,

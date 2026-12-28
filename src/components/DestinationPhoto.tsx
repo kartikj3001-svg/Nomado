@@ -97,10 +97,10 @@ async function fetchRealDestinationPhoto(query: string): Promise<PhotoMeta | nul
 }
 
 const PLACEHOLDER_SWATCHES = [
-  'bg-[#CFDCCF] text-[#14575C]',
-  'bg-[#DCE2D7] text-[#14575C]',
-  'bg-[#E4D7C5] text-[#7D442B]',
-  'bg-[#D2E0DF] text-[#14575C]',
+  'bg-[#A8B89A]/35 text-[#4A5F46]',
+  'bg-[#E2D4B8] text-[#5A1E24]',
+  'bg-[#EFE0DC] text-[#5A1E24]',
+  'bg-[#F3EAD4] text-[#8F6309]',
 ];
 
 function pickPlaceholderSwatch(label: string): string {
@@ -238,7 +238,7 @@ export function DestinationPhoto({
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
                 title={`Photo by ${displayPhoto.photographer} (${displayPhoto.license})`}
-                className="block truncate rounded-md bg-[#0E3B3F]/82 hover:bg-[#0E3B3F] text-[#F6F0E4] px-2 py-0.5 text-[10px] font-medium transition-colors"
+                className="block truncate rounded-md bg-[#121815]/80 hover:bg-[#121815] text-[#EFE4CF] px-2 py-0.5 text-[10px] font-medium transition-colors"
               >
                 {displayPhoto.creditLabel}
               </a>

@@ -6,7 +6,7 @@ import type {
   TravelStyle,
   TripInput,
   TripItinerary,
-} from '../../src/types.js';
+} from '../../src/types.ts';
 
 const VALID_STYLES: TravelStyle[] = ['relaxed', 'packed', 'adventure', 'family'];
 

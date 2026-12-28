@@ -1,21 +1,23 @@
 import React, { Suspense, lazy, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
+  CalendarDays,
   Compass,
   Globe2,
   MapPin,
   Navigation,
-  Plane,
+  Users,
 } from 'lucide-react';
 import type { TravelStyle, TripPreset } from '../types';
 import { TRAVEL_STYLE_OPTIONS, TRIP_PRESETS } from '../data/tripConfig';
 import { POPULAR_CITIES } from '../data/cityCoords';
+import { getDefaultTripDates } from '../lib/dates';
 import type { UiCopy } from '../lib/preferences';
 import { DestinationPhoto } from './DestinationPhoto';
+import { DateRangePicker } from './DateRangePicker';
 import { TiltCard } from './TiltCard';
 
 const GlobeScene = lazy(() => import('./GlobeScene'));
@@ -29,6 +31,8 @@ interface HomePageProps {
     destination: string;
     days: number;
     travellers: number;
+    startDate: string;
+    endDate: string;
   }) => void;
   onSelectPreset: (preset: TripPreset) => void;
   onSelectStyle: (style: TravelStyle) => void;
@@ -46,29 +50,29 @@ export function HomePage({
   onOpenRoutes,
   onOpenPlanner,
 }: HomePageProps) {
+  const defaultDates = getDefaultTripDates(4);
   const [fromCity, setFromCity] = useState('Mumbai');
   const [toCity, setToCity] = useState('Goa');
+  const [startDate, setStartDate] = useState(defaultDates.startDate);
+  const [endDate, setEndDate] = useState(defaultDates.endDate);
   const [days, setDays] = useState(4);
   const [travellers, setTravellers] = useState(2);
-  const [carouselIdx, setCarouselIdx] = useState(0);
 
-  const heroRef = useRef<HTMLElement | null>(null);
-  const howItWorksRef = useRef<HTMLElement | null>(null);
-
-  const { scrollYProgress: heroScroll } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-  const cloudLeftY = useTransform(heroScroll, [0, 1], [0, reduceMotion ? 0 : -46]);
-  const cloudRightY = useTransform(heroScroll, [0, 1], [0, reduceMotion ? 0 : 42]);
-  const parallaxPlaneX = useTransform(heroScroll, [0, 1], [0, reduceMotion ? 0 : 90]);
-  const parallaxPlaneY = useTransform(heroScroll, [0, 1], [0, reduceMotion ? 0 : -28]);
+  const searchSectionRef = useRef<HTMLElement | null>(null);
+  const routeLineRef = useRef<HTMLElement | null>(null);
 
   const { scrollYProgress: routeScroll } = useScroll({
-    target: howItWorksRef,
+    target: routeLineRef,
     offset: ['start 0.85', 'end 0.55'],
   });
-  const routeDrawProgress = useTransform(routeScroll, [0, 1], [0.06, 1]);
+  const routeDrawProgress = useTransform(routeScroll, [0, 1], [0.05, 1]);
+
+  const scrollToSearch = () => {
+    searchSectionRef.current?.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,177 +81,58 @@ export function HomePage({
       destination: toCity.trim() || 'Goa',
       days: Math.min(10, Math.max(1, days)),
       travellers: Math.min(20, Math.max(1, travellers)),
+      startDate,
+      endDate,
     });
   };
 
-  const totalPresets = TRIP_PRESETS.length;
-  const goPrev = () => setCarouselIdx((i) => (i - 1 + totalPresets) % totalPresets);
-  const goNext = () => setCarouselIdx((i) => (i + 1) % totalPresets);
+  // Asymmetric editorial collage layout for the 6 curated real-photo destinations
+  const collageSpans = [
+    'md:col-span-7 md:row-span-2 aspect-[4/3] md:aspect-auto md:min-h-[420px]',
+    'md:col-span-5 aspect-[16/10] md:min-h-[200px]',
+    'md:col-span-5 aspect-[16/10] md:min-h-[200px]',
+    'md:col-span-4 aspect-[4/3]',
+    'md:col-span-4 aspect-[4/3]',
+    'md:col-span-4 aspect-[4/3]',
+  ];
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* SECTION 1 (Warm Sand #EDE3D2): Layered Parallax Hero + Globe beside headline on desktop, below search on phones */}
-      <section
-        ref={heroRef}
-        className="relative bg-[#EDE3D2] text-[#1F2A2E] overflow-hidden border-b border-[#1F2A2E]/8"
-      >
-        {/* Subtle layered parallax clouds & plane (strictly pointer-events-none) */}
-        <motion.div
-          aria-hidden="true"
-          style={{ y: cloudLeftY }}
-          className="pointer-events-none hidden sm:block absolute top-10 -left-16 w-64 h-24 rounded-full bg-[#F6F0E4]/75 dark:bg-[#172A2D]/55 blur-[1px]"
-        />
-        <motion.div
-          aria-hidden="true"
-          style={{ y: cloudRightY }}
-          className="pointer-events-none hidden md:block absolute bottom-12 right-[38%] w-72 h-20 rounded-full bg-[#CFDCCF]/65 dark:bg-[#1F373A]/45"
-        />
-        <motion.div
-          aria-hidden="true"
-          style={{ x: parallaxPlaneX, y: parallaxPlaneY }}
-          className="pointer-events-none hidden lg:flex items-center gap-2 absolute top-16 right-[42%] text-[#C4653F]/55"
-        >
-          <span className="w-16 h-px border-t border-dashed border-[#C4653F]/50" />
-          <Plane className="w-4 h-4 rotate-12" />
-        </motion.div>
+      {/* SECTION 1 — EDITORIAL HERO: Only headline, 3D globe, and "Start planning" button */}
+      <section className="relative bg-[#EFE4CF] text-[#1E2A24] pt-4 sm:pt-8 pb-12 sm:pb-16 lg:pb-20 min-h-[calc(100svh-5rem)] flex items-center">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45 }}
+              className="lg:col-span-6 space-y-6 text-center lg:text-left"
+            >
+              <h1 className="font-display text-[44px] sm:text-[62px] lg:text-[74px] leading-[1.02] tracking-[-0.015em] text-[#1E2A24] text-balance">
+                {copy.heroTitle}
+              </h1>
+              <p className="text-base sm:text-lg text-[#1E2A24]/74 max-w-md mx-auto lg:mx-0">
+                {copy.heroSubtitle}
+              </p>
+              <div className="pt-1 flex justify-center lg:justify-start">
+                <button
+                  type="button"
+                  onClick={scrollToSearch}
+                  className="press-btn min-h-[52px] px-7 rounded-full bg-[#5A1E24] hover:bg-[#46161B] text-[#EFE4CF] text-sm sm:text-base font-semibold inline-flex items-center gap-2.5 shadow-md cursor-pointer"
+                >
+                  <span>Start planning</span>
+                  <ArrowDown className="w-4 h-4 keep-light" />
+                </button>
+              </div>
+            </motion.div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
-            {/* Left column: Headline + Quick Trip Search */}
-            <div className="lg:col-span-7 space-y-6">
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-                className="space-y-3.5"
-              >
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#14575C]">
-                  <Compass className="w-4 h-4 text-[#C4653F]" />
-                  <span>Calm India trip planner · Estimate-first budgets</span>
-                </div>
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.06] text-[#1F2A2E] text-balance">
-                  {copy.heroTitle}
-                </h1>
-                <p className="text-base sm:text-lg text-[#1F2A2E]/78 leading-relaxed max-w-xl">
-                  {copy.heroSubtitle}
-                </p>
-              </motion.div>
-
-              {/* Quick Trip Search Form (light cream #F6F0E4, never pure white) */}
-              <motion.form
-                onSubmit={handleSubmit}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.08 }}
-                className="card-surface-strong rounded-2xl p-4 sm:p-5 space-y-3"
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label
-                      htmlFor="home-from"
-                      className="flex items-center gap-1.5 text-xs font-semibold text-[#14575C] mb-1.5"
-                    >
-                      <Navigation className="w-3.5 h-3.5" />
-                      From
-                    </label>
-                    <input
-                      id="home-from"
-                      list="home-city-list"
-                      type="text"
-                      value={fromCity}
-                      onChange={(e) => setFromCity(e.target.value)}
-                      placeholder="Starting city"
-                      className="w-full min-h-[46px] px-3.5 rounded-xl bg-[#EDE3D2] border border-[#1F2A2E]/16 text-[#1F2A2E] placeholder:text-[#1F2A2E]/45 text-sm font-medium focus:outline-none focus:border-[#14575C] focus:ring-2 focus:ring-[#14575C]/15"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="home-to"
-                      className="flex items-center gap-1.5 text-xs font-semibold text-[#C4653F] mb-1.5"
-                    >
-                      <MapPin className="w-3.5 h-3.5" />
-                      Destination
-                    </label>
-                    <input
-                      id="home-to"
-                      list="home-city-list"
-                      type="text"
-                      value={toCity}
-                      onChange={(e) => setToCity(e.target.value)}
-                      placeholder="Where to?"
-                      className="w-full min-h-[46px] px-3.5 rounded-xl bg-[#EDE3D2] border border-[#1F2A2E]/16 text-[#1F2A2E] placeholder:text-[#1F2A2E]/45 text-sm font-medium focus:outline-none focus:border-[#14575C] focus:ring-2 focus:ring-[#14575C]/15"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-[0.8fr_0.8fr_1.4fr] gap-3 items-end">
-                  <div>
-                    <label
-                      htmlFor="home-days"
-                      className="block text-xs font-semibold text-[#1F2A2E]/72 mb-1.5"
-                    >
-                      Days
-                    </label>
-                    <select
-                      id="home-days"
-                      value={days}
-                      onChange={(e) => setDays(Number(e.target.value))}
-                      className="w-full min-h-[46px] px-3 rounded-xl bg-[#EDE3D2] border border-[#1F2A2E]/16 text-[#1F2A2E] text-sm font-medium focus:outline-none focus:border-[#14575C] cursor-pointer"
-                    >
-                      {Array.from({ length: 10 }, (_, i) => i + 1).map((d) => (
-                        <option key={d} value={d}>
-                          {d} day{d > 1 ? 's' : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="home-travellers"
-                      className="block text-xs font-semibold text-[#1F2A2E]/72 mb-1.5"
-                    >
-                      Travellers
-                    </label>
-                    <select
-                      id="home-travellers"
-                      value={travellers}
-                      onChange={(e) => setTravellers(Number(e.target.value))}
-                      className="w-full min-h-[46px] px-3 rounded-xl bg-[#EDE3D2] border border-[#1F2A2E]/16 text-[#1F2A2E] text-sm font-medium focus:outline-none focus:border-[#14575C] cursor-pointer"
-                    >
-                      {Array.from({ length: 10 }, (_, i) => i + 1).map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="press-btn col-span-2 sm:col-span-1 min-h-[46px] px-6 rounded-xl bg-[#14575C] hover:bg-[#0F4549] text-[#F6F0E4] text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
-                  >
-                    <span>{copy.planCta}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <datalist id="home-city-list">
-                  {POPULAR_CITIES.map((city) => (
-                    <option key={city} value={city} />
-                  ))}
-                </datalist>
-              </motion.form>
-            </div>
-
-            {/* Right column on desktop / Below search box on phones: Interactive 3D Globe */}
-            <div className="lg:col-span-5 flex flex-col items-center">
-              <div className="w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[460px] aspect-square mx-auto">
+            {/* Right: Interactive 3D Globe */}
+            <div className="lg:col-span-6 flex flex-col items-center">
+              <div className="w-full max-w-[330px] sm:max-w-[430px] lg:max-w-[480px] aspect-square mx-auto">
                 <Suspense
                   fallback={
                     <div className="w-full h-full flex items-center justify-center">
-                      <Globe2 className="w-24 h-24 text-[#14575C]/25" />
+                      <Globe2 className="w-24 h-24 text-[#5A1E24]/25" />
                     </div>
                   }
                 >
@@ -260,251 +145,267 @@ export function HomePage({
                   />
                 </Suspense>
               </div>
-              <div className="text-center space-y-0.5 mt-1">
-                <p className="text-sm font-semibold text-[#1F2A2E]">
-                  <span className="text-[#14575C]">{fromCity || 'Origin'}</span>{' '}
-                  <span className="text-[#C4653F]">→</span>{' '}
-                  <span className="text-[#C4653F]">{toCity || 'Destination'}</span>
-                </p>
-                <p className="text-xs text-[#1F2A2E]/62">
-                  Drag to rotate · Route and plane update as you type
-                </p>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 2 (Sage #CFDCCF): Popular Destinations in a 3D Carousel */}
-      <section className="bg-[#CFDCCF] text-[#1F2A2E] py-14 sm:py-20 border-b border-[#1F2A2E]/8 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      {/* SECTION 2 — FULL-WIDTH TRIP SEARCH DIRECTLY BELOW HERO */}
+      <section
+        id="trip-search"
+        ref={searchSectionRef}
+        className="scroll-mt-24 bg-[#A8B89A] text-[#1E2A24] py-10 sm:py-14 border-y border-[#1E2A24]/10"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 className="font-display text-2xl sm:text-3xl text-[#1E2A24]">
+              Where are you heading?
+            </h2>
+            <span className="text-xs sm:text-sm font-medium text-[#1E2A24]/75">
+              Pick cities and dates to begin.
+            </span>
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="card-surface-strong rounded-3xl p-4 sm:p-5 bg-[#F6EFE0]"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.15fr_1.15fr_1.25fr_0.65fr_auto] gap-3 items-end">
+              <div>
+                <label
+                  htmlFor="home-from"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-[#1E2A24]/75 mb-1.5"
+                >
+                  <Navigation className="w-3.5 h-3.5 text-[#5A1E24]" />
+                  <span>From</span>
+                </label>
+                <input
+                  id="home-from"
+                  list="home-city-list"
+                  type="text"
+                  value={fromCity}
+                  onChange={(e) => setFromCity(e.target.value)}
+                  placeholder="Starting city"
+                  className="w-full min-h-[48px] px-3.5 rounded-xl bg-[#EFE4CF] border border-[#1E2A24]/16 text-[#1E2A24] placeholder:text-[#1E2A24]/45 text-sm font-medium focus:outline-none focus:border-[#5A1E24]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="home-to"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-[#1E2A24]/75 mb-1.5"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-[#5A1E24]" />
+                  <span>Destination</span>
+                </label>
+                <input
+                  id="home-to"
+                  list="home-city-list"
+                  type="text"
+                  value={toCity}
+                  onChange={(e) => setToCity(e.target.value)}
+                  placeholder="Where to?"
+                  className="w-full min-h-[48px] px-3.5 rounded-xl bg-[#EFE4CF] border border-[#1E2A24]/16 text-[#1E2A24] placeholder:text-[#1E2A24]/45 text-sm font-medium focus:outline-none focus:border-[#5A1E24]"
+                />
+              </div>
+
+              <DateRangePicker
+                id="home-dates"
+                label="Dates"
+                startDate={startDate}
+                endDate={endDate}
+                onChange={({ startDate: s, endDate: e, days: d }) => {
+                  setStartDate(s);
+                  setEndDate(e);
+                  setDays(d);
+                }}
+              />
+
+              <div>
+                <label
+                  htmlFor="home-travellers"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-[#1E2A24]/75 mb-1.5"
+                >
+                  <Users className="w-3.5 h-3.5 text-[#5A1E24]" />
+                  <span>Travellers</span>
+                </label>
+                <select
+                  id="home-travellers"
+                  value={travellers}
+                  onChange={(e) => setTravellers(Number(e.target.value))}
+                  className="w-full min-h-[48px] px-3 rounded-xl bg-[#EFE4CF] border border-[#1E2A24]/16 text-[#1E2A24] text-sm font-medium focus:outline-none focus:border-[#5A1E24] cursor-pointer"
+                >
+                  {Array.from({ length: 10 }, (_, i) => i + 1).map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                className="press-btn sm:col-span-2 lg:col-span-1 min-h-[48px] px-6 rounded-xl bg-[#5A1E24] hover:bg-[#46161B] text-[#EFE4CF] text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+              >
+                <span>{copy.planCta}</span>
+                <ArrowRight className="w-4 h-4 keep-light" />
+              </button>
+            </div>
+
+            <datalist id="home-city-list">
+              {POPULAR_CITIES.map((city) => (
+                <option key={city} value={city} />
+              ))}
+            </datalist>
+          </form>
+        </div>
+      </section>
+
+      {/* SECTION 3 — EDITORIAL DESTINATION COLLAGE (Real Wikimedia Photos) */}
+      <section className="bg-[#EFE4CF] text-[#1E2A24] py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A2E]">
-                Popular destinations
+              <h2 className="font-display text-3xl sm:text-4xl text-[#1E2A24]">
+                Places calling right now
               </h2>
-              <p className="text-sm text-[#1F2A2E]/75">
-                Real photographs of Indian destinations. Spin the carousel or pick any route to start.
+              <p className="text-sm text-[#1E2A24]/70">
+                Real photographs. Tap any place to fill the planner.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={goPrev}
-                aria-label="Previous destination"
-                className="press-btn min-h-[40px] min-w-[40px] rounded-xl bg-[#F6F0E4] hover:bg-[#EDE3D2] border border-[#1F2A2E]/16 text-[#14575C] flex items-center justify-center cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={goNext}
-                aria-label="Next destination"
-                className="press-btn min-h-[40px] min-w-[40px] rounded-xl bg-[#F6F0E4] hover:bg-[#EDE3D2] border border-[#1F2A2E]/16 text-[#14575C] flex items-center justify-center cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={onOpenRoutes}
-                className="press-btn min-h-[40px] px-4 rounded-xl bg-[#14575C] hover:bg-[#0F4549] text-[#F6F0E4] text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-              >
-                <span className="hidden sm:inline">Browse 100 routes</span>
-                <span className="sm:hidden">100 routes</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onOpenRoutes}
+              className="press-btn min-h-[42px] px-5 rounded-full bg-[#F6EFE0] hover:bg-[#E2D4B8] border border-[#1E2A24]/16 text-[#5A1E24] text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <span>100 popular routes</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
 
-          {/* Interactive 3D Perspective Carousel */}
-          <div
-            className="relative h-[370px] sm:h-[400px] flex items-center justify-center"
-            style={{ perspective: '1200px' }}
-          >
-            {TRIP_PRESETS.map((preset, idx) => {
-              let offset = idx - carouselIdx;
-              if (offset > totalPresets / 2) offset -= totalPresets;
-              if (offset < -totalPresets / 2) offset += totalPresets;
-
-              const absOff = Math.abs(offset);
-              const isVisible = absOff <= 2;
-              const isCenter = offset === 0;
-
-              const translateX = offset * (absOff === 1 ? 235 : 390);
-              const translateZ = isCenter ? 0 : absOff === 1 ? -110 : -220;
-              const rotateY = offset * -18;
-              const scale = isCenter ? 1 : absOff === 1 ? 0.88 : 0.76;
-              const opacity = !isVisible ? 0 : isCenter ? 1 : absOff === 1 ? 0.82 : 0.45;
-              const zIndex = 30 - absOff * 10;
-
-              return (
-                <div
-                  key={preset.id}
-                  style={{
-                    transform: reduceMotion
-                      ? `translateX(${offset * 320}px)`
-                      : `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
-                    opacity,
-                    zIndex,
-                    transition: reduceMotion
-                      ? 'opacity 200ms ease'
-                      : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
-                    pointerEvents: isVisible ? 'auto' : 'none',
-                  }}
-                  className="absolute w-[280px] sm:w-[320px] md:w-[340px]"
-                >
-                  <TiltCard disabled={!isCenter || reduceMotion} maxTilt={5}>
-                    <div
-                      role="button"
-                      tabIndex={isVisible ? 0 : -1}
-                      onClick={() => (isCenter ? onSelectPreset(preset) : setCarouselIdx(idx))}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          if (isCenter) onSelectPreset(preset);
-                          else setCarouselIdx(idx);
-                        }
-                      }}
-                      className={`text-left card-surface-strong rounded-2xl overflow-hidden cursor-pointer transition-colors ${
-                        isCenter ? 'border-[#14575C]/45' : 'border-[#1F2A2E]/12'
-                      }`}
-                    >
-                      <DestinationPhoto
-                        destination={preset.destination}
-                        query={preset.photoQuery}
-                        aspectClass="aspect-[4/3]"
-                        eager={absOff <= 1}
-                      />
-                      <div className="p-4 flex items-start justify-between gap-2 bg-[#F6F0E4]">
-                        <div>
-                          <p className="text-xs font-semibold text-[#C4653F]">
-                            {preset.startingCity} → {preset.destination}
-                          </p>
-                          <h3 className="font-display text-lg font-bold text-[#1F2A2E] mt-0.5 leading-snug">
-                            {preset.label}
-                          </h3>
-                          <p className="text-xs text-[#1F2A2E]/68 mt-1 tabular-nums">
-                            {preset.tag} ·{' '}
-                            {preset.travelStyle.charAt(0).toUpperCase() +
-                              preset.travelStyle.slice(1)}
-                          </p>
-                        </div>
-                        <ArrowUpRight className="w-4 h-4 text-[#14575C] shrink-0 mt-1" />
-                      </div>
-                    </div>
-                  </TiltCard>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Carousel Dots */}
-          <div className="flex items-center justify-center gap-2">
-            {TRIP_PRESETS.map((preset, idx) => {
-              const active = idx === carouselIdx;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => setCarouselIdx(idx)}
-                  aria-label={`Focus ${preset.label}`}
-                  className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                    active ? 'w-7 bg-[#14575C]' : 'w-2.5 bg-[#14575C]/30 hover:bg-[#14575C]/55'
-                  }`}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-4">
+            {TRIP_PRESETS.slice(0, 6).map((preset, idx) => (
+              <motion.div
+                key={preset.id}
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.35, delay: idx * 0.04 }}
+                className={`group relative rounded-2xl overflow-hidden cursor-pointer border border-[#1E2A24]/12 ${collageSpans[idx]}`}
+                role="button"
+                tabIndex={0}
+                onClick={() => onSelectPreset(preset)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectPreset(preset);
+                  }
+                }}
+              >
+                <DestinationPhoto
+                  destination={preset.destination}
+                  query={preset.photoQuery}
+                  aspectClass="h-full w-full"
+                  eager={idx < 3}
                 />
-              );
-            })}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#121815]/88 via-[#121815]/18 to-transparent"
+                />
+                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-2 z-10 pointer-events-none">
+                  <div>
+                    <p className="text-[11px] font-semibold text-[#F0BC4D]">
+                      {preset.startingCity} → {preset.destination}
+                    </p>
+                    <h3 className="font-display text-xl sm:text-2xl text-[#EFE4CF] leading-tight">
+                      {preset.label}
+                    </h3>
+                  </div>
+                  <ArrowUpRight className="w-5 h-5 text-[#EFE4CF] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* SECTION 3 (Deep Teal #14575C with cream text): How Nomado Works with Scroll-Drawn Route Line */}
+      {/* SECTION 4 — ROUTE LINE THAT DRAWS ON SCROLL (Oxblood Band) */}
       <section
-        ref={howItWorksRef}
-        className="bg-[#14575C] text-[#F6F0E4] py-16 sm:py-22 border-b border-[#0E3B3F]/40"
+        ref={routeLineRef}
+        className="bg-[#5A1E24] text-[#EFE4CF] py-16 sm:py-22"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.4 }}
-            className="max-w-xl space-y-2"
-          >
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F6F0E4]">
-              How Nomado works
+          <div className="space-y-1">
+            <h2 className="font-display text-3xl sm:text-4xl text-[#EFE4CF]">
+              Three steps to go
             </h2>
-            <p className="text-sm sm:text-base text-[#F6F0E4]/82">
-              Three straightforward steps from an idea to a ready-to-book schedule.
+            <p className="text-sm text-[#EFE4CF]/80">
+              From idea to day-by-day plan in under a minute.
             </p>
-          </motion.div>
+          </div>
 
-          {/* Animated Route Line Drawn on Scroll */}
           <div className="relative">
             <svg
               aria-hidden="true"
-              viewBox="0 0 1000 60"
+              viewBox="0 0 1000 56"
               preserveAspectRatio="none"
-              className="hidden md:block w-full h-14 mb-2 overflow-visible"
+              className="hidden md:block w-full h-12 mb-3 overflow-visible"
             >
               <path
-                d="M 80 30 C 260 6, 360 54, 500 30 C 640 6, 740 54, 920 30"
+                d="M 70 28 C 250 4, 360 52, 500 28 C 640 4, 750 52, 930 28"
                 fill="none"
-                stroke="rgba(246, 240, 228, 0.22)"
-                strokeWidth="3"
-                strokeDasharray="8 8"
+                stroke="rgba(239, 228, 207, 0.24)"
+                strokeWidth="2.5"
+                strokeDasharray="7 7"
               />
               <motion.path
-                d="M 80 30 C 260 6, 360 54, 500 30 C 640 6, 740 54, 920 30"
+                d="M 70 28 C 250 4, 360 52, 500 28 C 640 4, 750 52, 930 28"
                 fill="none"
-                stroke="#DF9576"
+                stroke="#E3A21A"
                 strokeWidth="3.5"
                 strokeLinecap="round"
                 style={{ pathLength: reduceMotion ? 1 : routeDrawProgress }}
               />
-              <circle cx="80" cy="30" r="7" fill="#CFDCCF" />
-              <circle cx="500" cy="30" r="7" fill="#F6F0E4" />
-              <circle cx="920" cy="30" r="7" fill="#C4653F" />
+              <circle cx="70" cy="28" r="6" fill="#A8B89A" />
+              <circle cx="500" cy="28" r="6" fill="#EFE4CF" />
+              <circle cx="930" cy="28" r="6" fill="#E3A21A" />
             </svg>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {[
                 {
                   step: '01',
-                  title: 'Choose your cities',
-                  desc: 'Enter your starting city and destination, then watch the corridor arc appear on the interactive globe.',
+                  Icon: MapPin,
+                  title: 'Pick cities',
+                  desc: 'Watch the route arc appear live.',
                 },
                 {
                   step: '02',
-                  title: 'Set budget and style',
-                  desc: 'Pick days, travellers, total budget in INR, pace, and food preferences for realistic approximate estimates.',
+                  Icon: CalendarDays,
+                  title: 'Set dates & budget',
+                  desc: 'Days calculate automatically in INR.',
                 },
                 {
                   step: '03',
-                  title: 'Adjust any day & book',
-                  desc: 'Unfold each day like a travel map, swap any day in one tap, check budget alerts, and open official booking sites.',
+                  Icon: Compass,
+                  title: 'Tweak & book',
+                  desc: 'Swap any day and book direct.',
                 },
               ].map((item, idx) => (
                 <motion.div
                   key={item.step}
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, delay: idx * 0.08 }}
+                  transition={{ duration: 0.36, delay: idx * 0.08 }}
+                  className="rounded-2xl bg-[#3D1318]/75 border border-[#EFE4CF]/16 p-6 space-y-2.5"
                 >
-                  <TiltCard maxTilt={4} disabled={reduceMotion}>
-                    <div className="h-full rounded-2xl bg-[#0E3B3F]/65 border border-[#F6F0E4]/16 p-6 space-y-2.5">
-                      <span className="font-display text-sm font-bold text-[#DF9576] tabular-nums">
-                        Step {item.step}
-                      </span>
-                      <h3 className="font-display text-xl font-bold text-[#F6F0E4]">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-[#F6F0E4]/82 leading-relaxed">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </TiltCard>
+                  <div className="flex items-center justify-between text-[#E3A21A]">
+                    <span className="font-display text-lg tabular-nums">{item.step}</span>
+                    <item.Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-display text-2xl text-[#EFE4CF]">{item.title}</h3>
+                  <p className="text-sm text-[#EFE4CF]/80">{item.desc}</p>
                 </motion.div>
               ))}
             </div>
@@ -512,106 +413,77 @@ export function HomePage({
         </div>
       </section>
 
-      {/* SECTION 4 (Warm Sand #EDE3D2): Travel Style Cards with Real Photos */}
-      <section className="bg-[#EDE3D2] text-[#1F2A2E] py-16 sm:py-20 border-b border-[#1F2A2E]/8">
+      {/* SECTION 5 — TRAVEL STYLES + COMPACT CTA */}
+      <section className="bg-[#EFE4CF] text-[#1E2A24] py-14 sm:py-20 space-y-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
           <div className="space-y-1">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A2E]">
-              Plan by travel style
+            <h2 className="font-display text-3xl sm:text-4xl text-[#1E2A24]">
+              Choose your pace
             </h2>
-            <p className="text-sm text-[#1F2A2E]/72">
-              Choose a pace that fits how you like to travel. Every card features a real credited photograph.
+            <p className="text-sm text-[#1E2A24]/70">
+              Four moods for your next itinerary.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {TRAVEL_STYLE_OPTIONS.map((style, idx) => (
-              <motion.div
-                key={style.value}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.36, delay: idx * 0.05 }}
-              >
-                <TiltCard disabled={reduceMotion} maxTilt={5} className="h-full">
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => onSelectStyle(style.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onSelectStyle(style.value);
-                      }
-                    }}
-                    className="group h-full text-left card-surface rounded-2xl overflow-hidden hover:border-[#14575C]/45 transition-colors flex flex-col cursor-pointer"
-                  >
-                    <DestinationPhoto
-                      destination={style.photoPlace}
-                      query={style.photoQuery}
-                      aspectClass="aspect-[16/10]"
-                    />
-                    <div className="p-4 space-y-1 flex-1 bg-[#F6F0E4]">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <h3 className="font-display text-lg font-bold text-[#1F2A2E]">
-                          {style.label}
-                        </h3>
-                        <span className="text-[11px] font-semibold text-[#14575C]">
-                          {style.tagline}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#1F2A2E]/72 leading-relaxed">
-                        {style.description}
-                      </p>
-                    </div>
+            {TRAVEL_STYLE_OPTIONS.map((style) => (
+              <TiltCard key={style.value} disabled={reduceMotion} maxTilt={4} className="h-full">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onSelectStyle(style.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectStyle(style.value);
+                    }
+                  }}
+                  className="group h-full card-surface rounded-2xl overflow-hidden flex flex-col cursor-pointer hover:border-[#5A1E24]/45"
+                >
+                  <DestinationPhoto
+                    destination={style.photoPlace}
+                    query={style.photoQuery}
+                    aspectClass="aspect-[16/10]"
+                  />
+                  <div className="p-4 flex items-baseline justify-between gap-2 bg-[#F6EFE0] flex-1">
+                    <h3 className="font-display text-xl text-[#1E2A24]">{style.label}</h3>
+                    <span className="text-xs font-semibold text-[#5A1E24]">{style.tagline}</span>
                   </div>
-                </TiltCard>
-              </motion.div>
+                </div>
+              </TiltCard>
             ))}
           </div>
         </div>
-      </section>
 
-      {/* SECTION 5 (Sage #CFDCCF): Call to Action */}
-      <section className="bg-[#CFDCCF] text-[#1F2A2E] py-14 sm:py-18">
+        {/* Compact Editorial CTA */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.38 }}
-            className="dark-keep-panel rounded-3xl bg-[#14575C] text-[#F6F0E4] p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-[#0E3B3F]/40"
-          >
-            <div className="space-y-2 max-w-xl">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#CFDCCF]">
-                <Compass className="w-4 h-4" />
-                <span>Free to plan, no account required</span>
-              </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold leading-snug text-[#F6F0E4]">
-                Ready to sketch your next trip?
+          <div className="dark-keep-panel rounded-3xl bg-[#5A1E24] text-[#EFE4CF] px-7 py-9 sm:px-11 sm:py-11 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-1.5">
+              <h2 className="font-display text-3xl sm:text-4xl text-[#EFE4CF]">
+                Ready for the road?
               </h2>
-              <p className="text-sm sm:text-base text-[#F6F0E4]/85 leading-relaxed">
-                Create an itinerary in under a minute, review approximate INR estimates, and save it only if you want to keep it in My Trips.
+              <p className="text-sm text-[#EFE4CF]/80">
+                Free to plan. No account needed.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={onOpenPlanner}
-                className="press-btn min-h-[48px] px-6 rounded-xl bg-[#F6F0E4] hover:bg-[#EDE3D2] text-[#14575C] text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                className="press-btn min-h-[48px] px-6 rounded-full bg-[#E3A21A] hover:bg-[#F0BC4D] text-[#1E2A24] text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
               >
-                <span>Open trip planner</span>
+                <span>Open planner</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={onOpenRoutes}
-                className="press-btn min-h-[48px] px-5 rounded-xl bg-transparent hover:bg-[#0E3B3F]/50 border border-[#F6F0E4]/45 text-[#F6F0E4] text-sm font-semibold cursor-pointer"
+                className="press-btn min-h-[48px] px-5 rounded-full border border-[#EFE4CF]/40 hover:bg-[#3D1318]/60 text-[#EFE4CF] text-sm font-semibold cursor-pointer"
               >
-                Explore routes
+                Browse routes
               </button>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
     </div>

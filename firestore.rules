@@ -118,8 +118,12 @@ service cloud.firestore {
           'travellers',
           'budgetInr',
           'travelStyle',
-          'foodPreference'
+          'foodPreference',
+          'startDate',
+          'endDate'
         ])
+        && (!('startDate' in data.tripInput) || (data.tripInput.startDate is string && data.tripInput.startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+        && (!('endDate' in data.tripInput) || (data.tripInput.endDate is string && data.tripInput.endDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
         && data.itinerary is map
         && data.itinerary.keys().hasAll([
           'tripTitle',

@@ -24,8 +24,8 @@ export function ScrollTimeline({
   });
   const pathLength = useTransform(scrollYProgress, [0, 1], [0.06, 1]);
 
-  const trackColor = isDark ? 'rgba(237, 227, 210, 0.14)' : 'rgba(20, 87, 92, 0.16)';
-  const strokeColor = isDark ? '#4FA3A5' : '#14575C';
+  const trackColor = isDark ? 'rgba(239, 228, 207, 0.14)' : 'rgba(90, 30, 36, 0.16)';
+  const strokeColor = isDark ? '#E3A21A' : '#5A1E24';
 
   return (
     <div ref={containerRef} className="relative">

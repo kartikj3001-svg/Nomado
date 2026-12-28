@@ -132,7 +132,7 @@ export function AuthModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0E3B3F]/55 p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1E2A24]/60 p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="nomado-auth-title"
@@ -143,15 +143,15 @@ export function AuthModal({
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 16, opacity: 0 }}
         transition={{ duration: 0.22 }}
-        className="relative w-full sm:max-w-md bg-[#F6F0E4] border border-[#1F2A2E]/14 shadow-2xl rounded-t-3xl sm:rounded-2xl p-6 sm:p-7 text-[#1F2A2E]"
+        className="relative w-full sm:max-w-md bg-[#F6EFE0] border border-[#1E2A24]/14 shadow-2xl rounded-t-3xl sm:rounded-2xl p-6 sm:p-7 text-[#1E2A24]"
       >
-        <div className="w-10 h-1 bg-[#1F2A2E]/18 rounded-full mx-auto mb-4 sm:hidden" />
+        <div className="w-10 h-1 bg-[#1E2A24]/18 rounded-full mx-auto mb-4 sm:hidden" />
 
         <div className="flex items-center gap-3 mb-5">
           <Suspense
             fallback={
-              <div className="w-20 h-20 rounded-2xl bg-[#CFDCCF] flex items-center justify-center shrink-0">
-                <Compass className="w-8 h-8 text-[#14575C]" />
+              <div className="w-20 h-20 rounded-2xl bg-[#A8B89A]/35 flex items-center justify-center shrink-0">
+                <Compass className="w-8 h-8 text-[#5A1E24]" />
               </div>
             }
           >
@@ -159,18 +159,18 @@ export function AuthModal({
           </Suspense>
 
           <div className="flex-1 min-w-0">
-            <h2 id="nomado-auth-title" className="font-display text-2xl font-bold text-[#1F2A2E] leading-tight">
+            <h2 id="nomado-auth-title" className="font-display text-2xl text-[#1E2A24] leading-tight">
               {mode === 'login'
                 ? 'Welcome back'
                 : mode === 'signup'
                   ? 'Create account'
                   : 'Reset password'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#1F2A2E]/70 mt-1">
+            <p className="text-xs sm:text-sm text-[#1E2A24]/70 mt-1">
               {reasonMessage ||
                 (mode === 'forgot'
-                  ? 'Enter your email and we will send a reset link.'
-                  : 'Save trips privately to your My Trips library.')}
+                  ? 'Enter your email for a reset link.'
+                  : 'Save trips privately to My Trips.')}
             </p>
           </div>
 
@@ -178,7 +178,7 @@ export function AuthModal({
             type="button"
             onClick={onClose}
             aria-label="Close sign in dialog"
-            className="press-btn self-start min-h-[38px] min-w-[38px] rounded-xl flex items-center justify-center text-[#1F2A2E]/65 hover:bg-[#EDE3D2] hover:text-[#1F2A2E] cursor-pointer"
+            className="press-btn self-start min-h-[38px] min-w-[38px] rounded-full flex items-center justify-center text-[#1E2A24]/65 hover:bg-[#E2D4B8] hover:text-[#1E2A24] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -191,7 +191,7 @@ export function AuthModal({
               type="button"
               disabled={loading}
               onClick={handleGoogleSignIn}
-              className="press-btn w-full min-h-[46px] px-4 rounded-xl bg-[#EDE3D2] hover:bg-[#CFDCCF] border border-[#1F2A2E]/18 text-[#1F2A2E] text-sm font-semibold flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer"
+              className="press-btn w-full min-h-[46px] px-4 rounded-full bg-[#EFE4CF] hover:bg-[#A8B89A]/45 border border-[#1E2A24]/18 text-[#1E2A24] text-sm font-semibold flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer"
             >
               <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -202,10 +202,10 @@ export function AuthModal({
               <span>Continue with Google</span>
             </button>
 
-            <div className="my-4 flex items-center gap-3 text-xs text-[#1F2A2E]/48">
-              <div className="flex-1 h-px bg-[#1F2A2E]/14" />
+            <div className="my-4 flex items-center gap-3 text-xs text-[#1E2A24]/50">
+              <div className="flex-1 h-px bg-[#1E2A24]/14" />
               <span>or use email</span>
-              <div className="flex-1 h-px bg-[#1F2A2E]/14" />
+              <div className="flex-1 h-px bg-[#1E2A24]/14" />
             </div>
           </>
         )}
@@ -213,7 +213,7 @@ export function AuthModal({
         <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
           {mode === 'signup' && (
             <div>
-              <label htmlFor="auth-name" className="block text-xs font-semibold text-[#1F2A2E]/82 mb-1">
+              <label htmlFor="auth-name" className="block text-xs font-semibold text-[#1E2A24]/82 mb-1">
                 Full name
               </label>
               <input
@@ -223,13 +223,13 @@ export function AuthModal({
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Priya Sharma"
                 disabled={loading}
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#EDE3D2] border border-[#1F2A2E]/18 text-[#1F2A2E] placeholder:text-[#1F2A2E]/45 text-sm focus:outline-none focus:border-[#14575C]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#EFE4CF] border border-[#1E2A24]/18 text-[#1E2A24] placeholder:text-[#1E2A24]/45 text-sm focus:outline-none focus:border-[#5A1E24]"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-semibold text-[#1F2A2E]/82 mb-1">
+            <label htmlFor="auth-email" className="block text-xs font-semibold text-[#1E2A24]/82 mb-1">
               Email address
             </label>
             <input
@@ -239,14 +239,14 @@ export function AuthModal({
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
               disabled={loading}
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#EDE3D2] border border-[#1F2A2E]/18 text-[#1F2A2E] placeholder:text-[#1F2A2E]/45 text-sm focus:outline-none focus:border-[#14575C]"
+              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#EFE4CF] border border-[#1E2A24]/18 text-[#1E2A24] placeholder:text-[#1E2A24]/45 text-sm focus:outline-none focus:border-[#5A1E24]"
             />
           </div>
 
           {mode !== 'forgot' && (
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label htmlFor="auth-password" className="block text-xs font-semibold text-[#1F2A2E]/82">
+                <label htmlFor="auth-password" className="block text-xs font-semibold text-[#1E2A24]/82">
                   Password
                 </label>
                 {mode === 'login' && (
@@ -257,7 +257,7 @@ export function AuthModal({
                       setError(null);
                       setNotice(null);
                     }}
-                    className="text-xs font-semibold text-[#14575C] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#5A1E24] hover:underline cursor-pointer"
                   >
                     Forgot password?
                   </button>
@@ -270,21 +270,21 @@ export function AuthModal({
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
                 disabled={loading}
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#EDE3D2] border border-[#1F2A2E]/18 text-[#1F2A2E] placeholder:text-[#1F2A2E]/45 text-sm focus:outline-none focus:border-[#14575C]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#EFE4CF] border border-[#1E2A24]/18 text-[#1E2A24] placeholder:text-[#1E2A24]/45 text-sm focus:outline-none focus:border-[#5A1E24]"
               />
             </div>
           )}
 
           {error && (
-            <div role="alert" className="flex items-start gap-2 rounded-xl bg-[#EFE0D5] border border-[#C4653F]/45 px-3.5 py-2.5 text-xs text-[#1F2A2E]">
-              <AlertCircle className="w-4 h-4 text-[#C4653F] shrink-0 mt-0.5" />
+            <div role="alert" className="flex items-start gap-2 rounded-xl bg-[#EFE0DC] border border-[#5A1E24]/35 px-3.5 py-2.5 text-xs text-[#1E2A24]">
+              <AlertCircle className="w-4 h-4 text-[#7B2B33] shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {notice && (
-            <div className="flex items-start gap-2 rounded-xl bg-[#CFDCCF] border border-[#14575C]/30 px-3.5 py-2.5 text-xs text-[#1F2A2E]">
-              <CheckCircle2 className="w-4 h-4 text-[#14575C] shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 rounded-xl bg-[#A8B89A]/35 border border-[#4A5F46]/30 px-3.5 py-2.5 text-xs text-[#1E2A24]">
+              <CheckCircle2 className="w-4 h-4 text-[#4A5F46] shrink-0 mt-0.5" />
               <span>{notice}</span>
             </div>
           )}
@@ -292,7 +292,7 @@ export function AuthModal({
           <button
             type="submit"
             disabled={loading}
-            className="press-btn w-full min-h-[46px] px-5 rounded-xl bg-[#14575C] hover:bg-[#0F4549] text-[#F6F0E4] text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="press-btn w-full min-h-[46px] px-5 rounded-full bg-[#5A1E24] hover:bg-[#46161B] text-[#EFE4CF] text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             <Mail className="w-4 h-4" />
             <span>
@@ -307,7 +307,7 @@ export function AuthModal({
           </button>
         </form>
 
-        <div className="mt-5 text-center text-xs text-[#1F2A2E]/70">
+        <div className="mt-5 text-center text-xs text-[#1E2A24]/70">
           {mode === 'login' && (
             <span>
               New to Nomado?{' '}
@@ -318,7 +318,7 @@ export function AuthModal({
                   setError(null);
                   setNotice(null);
                 }}
-                className="font-semibold text-[#14575C] hover:underline cursor-pointer"
+                className="font-semibold text-[#5A1E24] hover:underline cursor-pointer"
               >
                 Create an account
               </button>
@@ -334,7 +334,7 @@ export function AuthModal({
                   setError(null);
                   setNotice(null);
                 }}
-                className="font-semibold text-[#14575C] hover:underline cursor-pointer"
+                className="font-semibold text-[#5A1E24] hover:underline cursor-pointer"
               >
                 Log in
               </button>
@@ -348,7 +348,7 @@ export function AuthModal({
                 setError(null);
                 setNotice(null);
               }}
-              className="font-semibold text-[#14575C] hover:underline cursor-pointer"
+              className="font-semibold text-[#5A1E24] hover:underline cursor-pointer"
             >
               Back to login
             </button>

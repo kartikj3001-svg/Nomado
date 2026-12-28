@@ -56,9 +56,8 @@ const COPY_MAP: Record<AppLanguage, UiCopy> = {
     navSettings: 'Settings',
     navLogin: 'Log in',
     navLogout: 'Log out',
-    heroTitle: 'Thoughtful trips across India, planned around your budget.',
-    heroSubtitle:
-      'Build a flexible day-by-day itinerary with realistic INR estimates, local food ideas, and official booking links — no account required to plan.',
+    heroTitle: 'Plan India, your way.',
+    heroSubtitle: 'Day-by-day plans with real photos and honest INR budgets.',
     planCta: 'Plan this trip',
   },
   hi: {
@@ -69,9 +68,8 @@ const COPY_MAP: Record<AppLanguage, UiCopy> = {
     navSettings: 'सेटिंग्स',
     navLogin: 'लॉग इन',
     navLogout: 'लॉग आउट',
-    heroTitle: 'आपके बजट के अनुसार भारत की सोची-समझी यात्राएँ।',
-    heroSubtitle:
-      'अनुमानित INR खर्च, स्थानीय खाने के सुझाव और आधिकारिक बुकिंग लिंक के साथ दिन-प्रतिदिन की योजना बनाएँ।',
+    heroTitle: 'अपनी तरह भारत घूमिए।',
+    heroSubtitle: 'असली तस्वीरों और INR बजट के साथ दिन-प्रतिदिन की योजना।',
     planCta: 'यात्रा प्लान करें',
   },
   bn: {
@@ -82,9 +80,8 @@ const COPY_MAP: Record<AppLanguage, UiCopy> = {
     navSettings: 'সেটিংস',
     navLogin: 'লগ ইন',
     navLogout: 'লগ আউট',
-    heroTitle: 'আপনার বাজেটে ভারতের গোছানো ভ্রমণ পরিকল্পনা।',
-    heroSubtitle:
-      'আনুমানিক INR খরচ, স্থানীয় খাবারের পরামর্শ ও অফিসিয়াল বুকিং লিঙ্কসহ প্রতিদিনের ভ্রমণসূচি তৈরি করুন।',
+    heroTitle: 'নিজের মতো ভারত ঘুরুন।',
+    heroSubtitle: 'আসল ছবি ও INR বাজেটসহ প্রতিদিনের ভ্রমণসূচি।',
     planCta: 'ট্রিপ প্ল্যান করুন',
   },
   ta: {
@@ -95,9 +92,8 @@ const COPY_MAP: Record<AppLanguage, UiCopy> = {
     navSettings: 'அமைப்புகள்',
     navLogin: 'உள்நுழைக',
     navLogout: 'வெளியேறு',
-    heroTitle: 'உங்கள் பட்ஜெட்டுக்கு ஏற்ற இந்திய பயணத் திட்டம்.',
-    heroSubtitle:
-      'தோராய INR செலவு, உள்ளூர் உணவுப் பரிந்துரைகள் மற்றும் அதிகாரப்பூர்வ முன்பதிவு இணைப்புகளுடன் நாள் வாரியாக திட்டமிடுங்கள்.',
+    heroTitle: 'உங்கள் பாணியில் இந்தியா.',
+    heroSubtitle: 'உண்மையான படங்கள் மற்றும் INR பட்ஜெட்டுடன் பயணத் திட்டம்.',
     planCta: 'பயணத்தைத் திட்டமிடு',
   },
   mr: {
@@ -108,9 +104,8 @@ const COPY_MAP: Record<AppLanguage, UiCopy> = {
     navSettings: 'सेटिंग्ज',
     navLogin: 'लॉग इन',
     navLogout: 'लॉग आउट',
-    heroTitle: 'तुमच्या बजेटनुसार भारतातील सुयोग्य प्रवास नियोजन.',
-    heroSubtitle:
-      'अंदाजे INR खर्च, स्थानिक खाद्यपदार्थ आणि अधिकृत बुकिंग लिंक्ससह दिवसनिहाय प्रवास आराखडा तयार करा.',
+    heroTitle: 'तुमच्या पद्धतीने भारत फिरा.',
+    heroSubtitle: 'खऱ्या फोटोंसह आणि INR बजेटसह दिवसनिहाय नियोजन.',
     planCta: 'ट्रिप प्लॅन करा',
   },
 };

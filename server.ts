@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Request, Response } from 'express';
-import { generateItineraryData, regenerateDayData } from './api/_lib/itinerary.js';
-import { fetchProxiedWikimediaImage, lookupDestinationPhoto } from './api/_lib/photos.js';
+import { generateItineraryData, regenerateDayData } from './api/_lib/itinerary.ts';
+import { fetchProxiedWikimediaImage, lookupDestinationPhoto } from './api/_lib/photos.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

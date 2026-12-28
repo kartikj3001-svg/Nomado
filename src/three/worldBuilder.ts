@@ -102,23 +102,23 @@ export function createGlobeTexture(
 
   const oceanGrad = ctx.createLinearGradient(0, 0, 0, height);
   if (isDark) {
-    oceanGrad.addColorStop(0, '#071214');
-    oceanGrad.addColorStop(0.28, '#0D2124');
-    oceanGrad.addColorStop(0.55, '#122C30');
-    oceanGrad.addColorStop(0.8, '#0D2124');
-    oceanGrad.addColorStop(1, '#071214');
+    oceanGrad.addColorStop(0, '#090E0C');
+    oceanGrad.addColorStop(0.28, '#101714');
+    oceanGrad.addColorStop(0.55, '#16201B');
+    oceanGrad.addColorStop(0.8, '#101714');
+    oceanGrad.addColorStop(1, '#090E0C');
   } else {
-    oceanGrad.addColorStop(0, '#0E3B3F');
-    oceanGrad.addColorStop(0.28, '#14575C');
-    oceanGrad.addColorStop(0.55, '#196268');
-    oceanGrad.addColorStop(0.8, '#14575C');
-    oceanGrad.addColorStop(1, '#0E3B3F');
+    oceanGrad.addColorStop(0, '#16201B');
+    oceanGrad.addColorStop(0.28, '#1E2A24');
+    oceanGrad.addColorStop(0.55, '#26352E');
+    oceanGrad.addColorStop(0.8, '#1E2A24');
+    oceanGrad.addColorStop(1, '#16201B');
   }
   ctx.fillStyle = oceanGrad;
   ctx.fillRect(0, 0, width, height);
 
   // Subtle lat/lon graticule
-  ctx.strokeStyle = isDark ? 'rgba(79, 163, 165, 0.14)' : 'rgba(207, 220, 207, 0.14)';
+  ctx.strokeStyle = isDark ? 'rgba(168, 184, 154, 0.14)' : 'rgba(239, 228, 207, 0.13)';
   ctx.lineWidth = isCompact ? 0.6 : 1.0;
   for (let lat = -60; lat <= 60; lat += 30) {
     const y = ((90 - lat) / 180) * height;
@@ -144,7 +144,7 @@ export function createGlobeTexture(
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineWidth = isCompact ? 2.5 : 4.5;
-  ctx.strokeStyle = isDark ? 'rgba(79, 163, 165, 0.22)' : 'rgba(207, 220, 207, 0.28)';
+  ctx.strokeStyle = isDark ? 'rgba(142, 163, 128, 0.22)' : 'rgba(168, 184, 154, 0.30)';
   for (const f of countries.features) {
     ctx.beginPath();
     const geom = f.geometry;
@@ -176,15 +176,15 @@ export function createGlobeTexture(
     ctx.closePath();
 
     if (isDark) {
-      ctx.fillStyle = isIndia ? '#364F52' : '#21373A';
+      ctx.fillStyle = isIndia ? '#3B4C41' : '#25322A';
       ctx.fill();
-      ctx.strokeStyle = isIndia ? 'rgba(217, 130, 95, 0.85)' : 'rgba(79, 163, 165, 0.26)';
+      ctx.strokeStyle = isIndia ? 'rgba(227, 162, 26, 0.9)' : 'rgba(168, 184, 154, 0.26)';
     } else {
-      ctx.fillStyle = isIndia ? '#F1D9C6' : '#E3E7D8';
+      ctx.fillStyle = isIndia ? '#F2D28B' : '#D5DCCB';
       ctx.fill();
-      ctx.strokeStyle = isIndia ? 'rgba(196, 101, 63, 0.72)' : 'rgba(14, 59, 63, 0.28)';
+      ctx.strokeStyle = isIndia ? 'rgba(90, 30, 36, 0.85)' : 'rgba(30, 42, 36, 0.30)';
     }
-    ctx.lineWidth = isIndia ? (isCompact ? 1.2 : 2.0) : isCompact ? 0.55 : 0.9;
+    ctx.lineWidth = isIndia ? (isCompact ? 1.2 : 2.1) : isCompact ? 0.55 : 0.9;
     ctx.stroke();
   }
 
@@ -193,9 +193,9 @@ export function createGlobeTexture(
     const y = ((90 - lat) / 180) * height;
     if (isDark) {
       const grad = ctx.createRadialGradient(x, y, 0.5, x, y, isCompact ? 5 : 8);
-      grad.addColorStop(0, 'rgba(237, 227, 210, 0.95)');
-      grad.addColorStop(0.5, 'rgba(217, 130, 95, 0.45)');
-      grad.addColorStop(1, 'rgba(217, 130, 95, 0)');
+      grad.addColorStop(0, 'rgba(239, 228, 207, 0.96)');
+      grad.addColorStop(0.5, 'rgba(227, 162, 26, 0.5)');
+      grad.addColorStop(1, 'rgba(227, 162, 26, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(x, y, isCompact ? 5 : 8, 0, Math.PI * 2);
@@ -203,7 +203,7 @@ export function createGlobeTexture(
     } else {
       ctx.beginPath();
       ctx.arc(x, y, isCompact ? 1.8 : 2.8, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(20, 87, 92, 0.62)';
+      ctx.fillStyle = 'rgba(90, 30, 36, 0.72)';
       ctx.fill();
     }
   }
@@ -224,8 +224,8 @@ export function createSoftGlowMaterial(isDark = false): THREE.ShaderMaterial {
     depthWrite: false,
     side: THREE.BackSide,
     uniforms: {
-      uColor: { value: new THREE.Color(isDark ? '#4FA3A5' : '#8BAFA2') },
-      uStrength: { value: isDark ? 0.52 : 0.34 },
+      uColor: { value: new THREE.Color(isDark ? '#8EA380' : '#A8B89A') },
+      uStrength: { value: isDark ? 0.48 : 0.34 },
     },
     vertexShader: `
       varying vec3 vWorldNormal;
@@ -254,7 +254,7 @@ export function createSoftGlowMaterial(isDark = false): THREE.ShaderMaterial {
 /**
  * Procedural low-poly cloud cluster orbiting smoothly above the globe surface.
  */
-export function createCloudCluster(scale = 1, tint = 0xf6f0e4, opacity = 0.9): THREE.Group {
+export function createCloudCluster(scale = 1, tint = 0xf6efe0, opacity = 0.9): THREE.Group {
   const cluster = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({
     color: tint,
@@ -290,21 +290,21 @@ export function createAirplaneGroup(isDark = false): THREE.Group {
   const plane = new THREE.Group();
 
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0xede3d2 : 0xf6f0e4,
+    color: isDark ? 0xefe4cf : 0xf6efe0,
     roughness: 0.34,
     metalness: 0.12,
-    emissive: isDark ? 0x26383b : 0x000000,
-    emissiveIntensity: isDark ? 0.35 : 0,
+    emissive: isDark ? 0x262d28 : 0x000000,
+    emissiveIntensity: isDark ? 0.3 : 0,
   });
   const tailMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0xd9825f : 0xc4653f,
+    color: isDark ? 0xe3a21a : 0x5a1e24,
     roughness: 0.36,
-    metalness: 0.1,
-    emissive: isDark ? 0xd9825f : 0x000000,
-    emissiveIntensity: isDark ? 0.28 : 0,
+    metalness: 0.12,
+    emissive: isDark ? 0xe3a21a : 0x000000,
+    emissiveIntensity: isDark ? 0.25 : 0,
   });
   const wingAccentMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0x4fa3a5 : 0x14575c,
+    color: isDark ? 0x8ea380 : 0xe3a21a,
     roughness: 0.38,
     metalness: 0.2,
   });
@@ -372,25 +372,25 @@ export function createTrainGroup(isDark = false): THREE.Group {
   const train = new THREE.Group();
 
   const engineMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0xd9825f : 0xc4653f,
+    color: isDark ? 0xe3a21a : 0x5a1e24,
     roughness: 0.35,
     metalness: 0.18,
   });
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0x4fa3a5 : 0x14575c,
+    color: isDark ? 0x8ea380 : 0x4a5f46,
     roughness: 0.4,
     metalness: 0.2,
   });
   const stripeMat = new THREE.MeshStandardMaterial({
-    color: 0xede3d2,
+    color: 0xefe4cf,
     roughness: 0.45,
     metalness: 0.1,
   });
   const windowMat = new THREE.MeshBasicMaterial({
-    color: isDark ? 0xffe4a8 : 0xddebe8,
+    color: isDark ? 0xf0bc4d : 0xf6efe0,
   });
   const wheelMat = new THREE.MeshStandardMaterial({
-    color: 0x1f2a2e,
+    color: 0x1e2a24,
     roughness: 0.7,
     metalness: 0.4,
   });
@@ -450,16 +450,16 @@ export function createCompassDialTexture(isDark = false): THREE.CanvasTexture {
   const cx = size / 2;
   const cy = size / 2;
 
-  ctx.fillStyle = isDark ? '#172A2D' : '#F6F0E4';
+  ctx.fillStyle = isDark ? '#1A231E' : '#F6EFE0';
   ctx.fillRect(0, 0, size, size);
 
-  ctx.strokeStyle = isDark ? 'rgba(79, 163, 165, 0.35)' : 'rgba(20, 87, 92, 0.25)';
+  ctx.strokeStyle = isDark ? 'rgba(168, 184, 154, 0.35)' : 'rgba(90, 30, 36, 0.25)';
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.arc(cx, cy, 224, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.strokeStyle = isDark ? 'rgba(217, 130, 95, 0.4)' : 'rgba(196, 101, 63, 0.32)';
+  ctx.strokeStyle = isDark ? 'rgba(227, 162, 26, 0.45)' : 'rgba(227, 162, 26, 0.55)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(cx, cy, 184, 0, Math.PI * 2);
@@ -472,11 +472,11 @@ export function createCompassDialTexture(isDark = false): THREE.CanvasTexture {
     const inner = isMajor ? 186 : isMid ? 200 : 210;
     ctx.strokeStyle = isMajor
       ? isDark
-        ? '#D9825F'
-        : '#C4653F'
+        ? '#E3A21A'
+        : '#5A1E24'
       : isDark
-        ? 'rgba(237, 227, 210, 0.48)'
-        : 'rgba(31, 42, 46, 0.5)';
+        ? 'rgba(239, 228, 207, 0.46)'
+        : 'rgba(30, 42, 36, 0.48)';
     ctx.lineWidth = isMajor ? 5 : isMid ? 3 : 1.5;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
@@ -484,7 +484,7 @@ export function createCompassDialTexture(isDark = false): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  ctx.fillStyle = isDark ? 'rgba(79, 163, 165, 0.2)' : 'rgba(20, 87, 92, 0.14)';
+  ctx.fillStyle = isDark ? 'rgba(142, 163, 128, 0.2)' : 'rgba(168, 184, 154, 0.26)';
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
     const r = i % 2 === 0 ? 132 : 84;
@@ -496,12 +496,12 @@ export function createCompassDialTexture(isDark = false): THREE.CanvasTexture {
     ctx.fill();
   }
 
-  ctx.font = 'bold 46px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '48px "Gloock", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = isDark ? '#D9825F' : '#C4653F';
+  ctx.fillStyle = isDark ? '#E3A21A' : '#5A1E24';
   ctx.fillText('N', cx, cy - 148);
-  ctx.fillStyle = isDark ? '#EDE3D2' : '#14575C';
+  ctx.fillStyle = isDark ? '#EFE4CF' : '#1E2A24';
   ctx.fillText('S', cx, cy + 150);
   ctx.fillText('E', cx + 148, cy + 2);
   ctx.fillText('W', cx - 148, cy + 2);

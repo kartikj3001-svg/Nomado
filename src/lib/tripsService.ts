@@ -67,6 +67,12 @@ export async function saveTripForUser(
     budgetInr: Math.min(5000000, Math.max(500, Math.round(tripInput.budgetInr))),
     travelStyle: tripInput.travelStyle,
     foodPreference: clampStr(tripInput.foodPreference, 80, 'Vegetarian'),
+    ...(tripInput.startDate && /^\d{4}-\d{2}-\d{2}$/.test(tripInput.startDate)
+      ? { startDate: tripInput.startDate }
+      : {}),
+    ...(tripInput.endDate && /^\d{4}-\d{2}-\d{2}$/.test(tripInput.endDate)
+      ? { endDate: tripInput.endDate }
+      : {}),
   };
 
   const payload = {

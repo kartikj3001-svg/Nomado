@@ -6,7 +6,6 @@ import {
   AlertCircle,
   ChevronsDownUp,
   ChevronsUpDown,
-  Compass,
   Globe2,
   LogIn,
   LogOut,
@@ -33,6 +32,8 @@ import { saveTripForUser } from './lib/tripsService';
 import type { SavedTripRecord } from './lib/tripsService';
 import { getUiCopy, loadPreferences, resolveIsDark, savePreferences } from './lib/preferences';
 import type { UserPreferences } from './lib/preferences';
+import { addDaysIso, getDefaultTripDates, getTodayIso, isValidIsoDate } from './lib/dates';
+import { NomadoLogo } from './components/NomadoLogo';
 import { HomePage } from './components/HomePage';
 import { TripWizard } from './components/TripWizard';
 import { BudgetBreakdown } from './components/BudgetBreakdown';
@@ -54,6 +55,8 @@ const STORAGE_KEY = 'nomado_trip_state_v1';
 
 type ActivePage = 'home' | 'plan' | 'routes' | 'mytrips' | 'settings';
 
+const INITIAL_DATES = getDefaultTripDates(4);
+
 const DEFAULT_INPUT: TripInput = {
   startingCity: 'Mumbai',
   destination: 'Goa',
@@ -62,6 +65,8 @@ const DEFAULT_INPUT: TripInput = {
   budgetInr: 32000,
   travelStyle: 'relaxed',
   foodPreference: 'Vegetarian',
+  startDate: INITIAL_DATES.startDate,
+  endDate: INITIAL_DATES.endDate,
 };
 
 const FOOTER_POPULAR_ROUTES: Array<{ from: string; to: string; days: number; budgetInr: number }> = [
@@ -158,7 +163,13 @@ export default function App() {
 
   const [tripInput, setTripInput] = useState<TripInput>(() => {
     const saved = loadStoredState();
-    return saved?.tripInput ?? DEFAULT_INPUT;
+    const base = saved?.tripInput ?? DEFAULT_INPUT;
+    const today = getTodayIso();
+    if (!isValidIsoDate(base.startDate) || base.startDate < today) {
+      const nextDates = getDefaultTripDates(base.days || 4);
+      return { ...base, startDate: nextDates.startDate, endDate: nextDates.endDate };
+    }
+    return base;
   });
   const [itinerary, setItinerary] = useState<TripItinerary | null>(() => {
     const saved = loadStoredState();
@@ -205,7 +216,7 @@ export default function App() {
       document.documentElement.classList.toggle('dark', dark);
       const meta = document.getElementById('nomado-theme-color');
       if (meta) {
-        meta.setAttribute('content', dark ? '#0F1C1E' : '#EDE3D2');
+        meta.setAttribute('content', dark ? '#121815' : '#EFE4CF');
       }
     };
 
@@ -522,7 +533,13 @@ export default function App() {
     setItinerary(null);
     setActiveSavedTripId(null);
     setIsDirtySinceSave(false);
-    setTripInput((prev) => ({ ...prev, ...next }));
+    setTripInput((prev) => {
+      const merged = { ...prev, ...next };
+      if (!next.startDate && next.days && isValidIsoDate(merged.startDate)) {
+        merged.endDate = addDaysIso(merged.startDate, Math.max(0, next.days - 1));
+      }
+      return merged;
+    });
     setWizardInitialStep(step);
     setWizardMountKey((k) => k + 1);
     navigateToPage('plan');
@@ -633,20 +650,18 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion={preferences.reduceMotion ? 'always' : 'user'}>
-      <div className="min-h-screen flex flex-col bg-[#EDE3D2] text-[#1F2A2E] overflow-x-clip">
-        {/* Sticky Editorial Header (Light Cream #F6F0E4 — no pure white) */}
-        <header className="sticky top-0 z-30 h-16 bg-[#F6F0E4]/96 border-b border-[#1F2A2E]/12 print:hidden">
-          <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-            {/* Left: Logo */}
+      <div className="min-h-screen flex flex-col bg-[#EFE4CF] text-[#1E2A24] overflow-x-clip">
+        {/* Floating Curved Pill Header with Soft Blur */}
+        <div className="sticky top-0 z-30 pt-3 px-3 sm:px-6 pointer-events-none print:hidden">
+          <header className="pointer-events-auto relative max-w-6xl mx-auto h-14 sm:h-[60px] rounded-full bg-[#F6EFE0]/82 backdrop-blur-md border border-[#1E2A24]/14 dark:border-[#EFE4CF]/15 shadow-[0_10px_30px_rgba(30,42,36,0.1)] px-3.5 sm:px-5 flex items-center justify-between gap-3">
+            {/* Left: Original Logo */}
             <button
               type="button"
               onClick={() => navigateToPage('home')}
-              className="press-btn inline-flex items-center gap-2 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#1F2A2E] whitespace-nowrap shrink-0 cursor-pointer"
+              className="press-btn inline-flex items-center whitespace-nowrap shrink-0 cursor-pointer pl-0.5"
+              aria-label="Nomado home"
             >
-              <span className="w-8 h-8 rounded-xl bg-[#14575C] text-[#F6F0E4] flex items-center justify-center shrink-0">
-                <Compass className="w-4 h-4" />
-              </span>
-              <span>Nomado</span>
+              <NomadoLogo variant="auto" size="sm" />
             </button>
 
             {/* Center: Desktop Navigation */}
@@ -658,10 +673,10 @@ export default function App() {
                     key={item.id}
                     type="button"
                     onClick={() => navigateToPage(item.id)}
-                    className={`press-btn min-h-[38px] px-4 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                    className={`press-btn min-h-[38px] px-4 rounded-full text-sm font-semibold whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-[#CFDCCF] text-[#14575C]'
-                        : 'text-[#1F2A2E]/78 hover:text-[#1F2A2E] hover:bg-[#EDE3D2]'
+                        ? 'bg-[#5A1E24] text-[#EFE4CF]'
+                        : 'text-[#1E2A24]/78 hover:text-[#1E2A24] hover:bg-[#E2D4B8]'
                     }`}
                   >
                     {item.label}
@@ -671,15 +686,15 @@ export default function App() {
             </nav>
 
             {/* Right: Theme Toggle + Settings + Auth + Mobile Menu Toggle */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={toggleTheme}
                 aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
                 title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="press-btn inline-flex min-h-[38px] min-w-[38px] rounded-xl items-center justify-center bg-[#EDE3D2] border border-[#1F2A2E]/14 text-[#1F2A2E]/82 hover:text-[#1F2A2E] hover:bg-[#CFDCCF] cursor-pointer"
+                className="press-btn inline-flex h-9 w-9 rounded-full items-center justify-center bg-[#EFE4CF] border border-[#1E2A24]/14 text-[#1E2A24]/82 hover:bg-[#E2D4B8] cursor-pointer"
               >
-                {isDark ? <Sun className="w-4 h-4 text-[#D9825F]" /> : <Moon className="w-4 h-4 text-[#14575C]" />}
+                {isDark ? <Sun className="w-4 h-4 text-[#E3A21A]" /> : <Moon className="w-4 h-4 text-[#5A1E24]" />}
               </button>
 
               <button
@@ -687,45 +702,44 @@ export default function App() {
                 onClick={() => navigateToPage('settings')}
                 aria-label={copy.navSettings}
                 title={copy.navSettings}
-                className={`press-btn hidden sm:inline-flex min-h-[38px] min-w-[38px] rounded-xl items-center justify-center border cursor-pointer ${
+                className={`press-btn hidden sm:inline-flex h-9 w-9 rounded-full items-center justify-center border cursor-pointer ${
                   activePage === 'settings'
-                    ? 'bg-[#CFDCCF] border-[#14575C]/30 text-[#14575C]'
-                    : 'bg-[#EDE3D2] border-[#1F2A2E]/14 text-[#1F2A2E]/78 hover:text-[#1F2A2E] hover:bg-[#CFDCCF]'
+                    ? 'bg-[#5A1E24] border-transparent text-[#EFE4CF]'
+                    : 'bg-[#EFE4CF] border-[#1E2A24]/14 text-[#1E2A24]/78 hover:bg-[#E2D4B8]'
                 }`}
               >
                 <Settings className="w-4 h-4" />
               </button>
 
               {authReady && user ? (
-                <div className="hidden sm:flex items-center gap-2">
+                <div className="hidden sm:flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => navigateToPage('settings')}
-                    className="press-btn inline-flex items-center gap-2 min-h-[38px] px-3 rounded-xl bg-[#EDE3D2] border border-[#1F2A2E]/14 text-[#1F2A2E] text-xs font-semibold whitespace-nowrap cursor-pointer hover:bg-[#CFDCCF]"
+                    className="press-btn inline-flex items-center gap-2 h-9 px-3 rounded-full bg-[#EFE4CF] border border-[#1E2A24]/14 text-[#1E2A24] text-xs font-semibold whitespace-nowrap cursor-pointer hover:bg-[#E2D4B8]"
                   >
-                    <span className="w-5 h-5 rounded-full bg-[#14575C] text-[#F6F0E4] flex items-center justify-center text-[11px] font-bold">
+                    <span className="w-5 h-5 rounded-full bg-[#5A1E24] text-[#EFE4CF] flex items-center justify-center text-[11px] font-bold">
                       {userDisplayLabel.charAt(0).toUpperCase()}
                     </span>
-                    <span className="max-w-[96px] truncate">{userDisplayLabel}</span>
+                    <span className="max-w-[84px] truncate">{userDisplayLabel}</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleLogout}
                     aria-label={copy.navLogout}
                     title={copy.navLogout}
-                    className="press-btn min-h-[38px] px-3 rounded-xl bg-[#EDE3D2] hover:bg-[#EFE0D5] border border-[#1F2A2E]/14 text-[#1F2A2E]/82 hover:text-[#C4653F] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    className="press-btn h-9 w-9 rounded-full bg-[#EFE4CF] hover:bg-[#EFE0DC] border border-[#1E2A24]/14 text-[#1E2A24]/82 hover:text-[#5A1E24] inline-flex items-center justify-center cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span className="hidden lg:inline">{copy.navLogout}</span>
                   </button>
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => openAuthModal('login')}
-                  className="press-btn hidden sm:inline-flex min-h-[38px] px-4 rounded-xl bg-[#14575C] hover:bg-[#0F4549] text-[#F6F0E4] text-sm font-semibold items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                  className="press-btn hidden sm:inline-flex h-9 px-4 rounded-full bg-[#5A1E24] hover:bg-[#46161B] text-[#EFE4CF] text-sm font-semibold items-center gap-1.5 whitespace-nowrap cursor-pointer"
                 >
-                  <LogIn className="w-3.5 h-3.5" />
+                  <LogIn className="w-3.5 h-3.5 keep-light" />
                   <span>{copy.navLogin}</span>
                 </button>
               )}
@@ -736,78 +750,78 @@ export default function App() {
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 aria-expanded={mobileMenuOpen}
-                className="press-btn md:hidden min-h-[40px] min-w-[40px] rounded-xl bg-[#EDE3D2] border border-[#1F2A2E]/16 text-[#1F2A2E] flex items-center justify-center cursor-pointer"
+                className="press-btn md:hidden h-9 w-9 rounded-full bg-[#EFE4CF] border border-[#1E2A24]/16 text-[#1E2A24] flex items-center justify-center cursor-pointer"
               >
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
             </div>
-          </div>
 
-          {/* Mobile Slide-Down Navigation Menu */}
-          <AnimatePresence>
-            {mobileMenuOpen && (
-              <motion.nav
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.18 }}
-                aria-label="Mobile navigation"
-                className="md:hidden absolute top-16 left-0 right-0 bg-[#F6F0E4] border-b border-[#1F2A2E]/14 shadow-lg px-4 py-4 space-y-1.5 z-40"
-              >
-                {navItems.map((item) => {
-                  const active = activePage === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => navigateToPage(item.id)}
-                      className={`press-btn w-full text-left min-h-[44px] px-4 rounded-xl text-sm font-semibold flex items-center justify-between cursor-pointer ${
-                        active
-                          ? 'bg-[#14575C] text-[#F6F0E4]'
-                          : 'text-[#1F2A2E] hover:bg-[#EDE3D2]'
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={() => navigateToPage('settings')}
-                  className={`press-btn w-full text-left min-h-[44px] px-4 rounded-xl text-sm font-semibold flex items-center gap-2 cursor-pointer ${
-                    activePage === 'settings'
-                      ? 'bg-[#14575C] text-[#F6F0E4]'
-                      : 'text-[#1F2A2E] hover:bg-[#EDE3D2]'
-                  }`}
+            {/* Mobile Floating Pill Dropdown */}
+            <AnimatePresence>
+              {mobileMenuOpen && (
+                <motion.nav
+                  initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                  transition={{ duration: 0.16 }}
+                  aria-label="Mobile navigation"
+                  className="md:hidden absolute top-[calc(100%+0.5rem)] left-0 right-0 rounded-3xl bg-[#F6EFE0]/95 dark:bg-[#1A231E]/95 backdrop-blur-md border border-[#1E2A24]/14 dark:border-[#EFE4CF]/16 shadow-2xl p-3 space-y-1 z-40"
                 >
-                  <Settings className="w-4 h-4" />
-                  <span>{copy.navSettings}</span>
-                </button>
-                <div className="pt-2 mt-2 border-t border-[#1F2A2E]/12">
-                  {authReady && user ? (
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="press-btn w-full min-h-[44px] px-4 rounded-xl bg-[#EDE3D2] border border-[#C4653F]/40 text-[#C4653F] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>{copy.navLogout} ({userDisplayLabel})</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => openAuthModal('login')}
-                      className="press-btn w-full min-h-[44px] px-4 rounded-xl bg-[#14575C] text-[#F6F0E4] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <LogIn className="w-4 h-4" />
-                      <span>{copy.navLogin} / Sign up</span>
-                    </button>
-                  )}
-                </div>
-              </motion.nav>
-            )}
-          </AnimatePresence>
-        </header>
+                  {navItems.map((item) => {
+                    const active = activePage === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => navigateToPage(item.id)}
+                        className={`press-btn w-full text-left min-h-[44px] px-4 rounded-2xl text-sm font-semibold flex items-center justify-between cursor-pointer ${
+                          active
+                            ? 'bg-[#5A1E24] text-[#EFE4CF]'
+                            : 'text-[#1E2A24] hover:bg-[#E2D4B8]'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => navigateToPage('settings')}
+                    className={`press-btn w-full text-left min-h-[44px] px-4 rounded-2xl text-sm font-semibold flex items-center gap-2 cursor-pointer ${
+                      activePage === 'settings'
+                        ? 'bg-[#5A1E24] text-[#EFE4CF]'
+                        : 'text-[#1E2A24] hover:bg-[#E2D4B8]'
+                    }`}
+                  >
+                    <Settings className="w-4 h-4" />
+                    <span>{copy.navSettings}</span>
+                  </button>
+                  <div className="pt-2 mt-1 border-t border-[#1E2A24]/12">
+                    {authReady && user ? (
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="press-btn w-full min-h-[44px] px-4 rounded-2xl bg-[#EFE0DC] text-[#5A1E24] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>{copy.navLogout} ({userDisplayLabel})</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openAuthModal('login')}
+                        className="press-btn w-full min-h-[44px] px-4 rounded-2xl bg-[#5A1E24] text-[#EFE4CF] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <LogIn className="w-4 h-4 keep-light" />
+                        <span>{copy.navLogin} / Sign up</span>
+                      </button>
+                    )}
+                  </div>
+                </motion.nav>
+              )}
+            </AnimatePresence>
+          </header>
+        </div>
 
         {/* Full-screen Loading Overlay */}
         <AnimatePresence>
@@ -816,6 +830,8 @@ export default function App() {
               startingCity={tripInput.startingCity}
               destination={tripInput.destination}
               days={tripInput.days}
+              startDate={tripInput.startDate}
+              endDate={tripInput.endDate}
               reduceMotion={preferences.reduceMotion}
               isDark={isDark}
             />
@@ -828,12 +844,12 @@ export default function App() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
               <div
                 role="alert"
-                className="rounded-2xl bg-[#EFE0D5] border border-[#C4653F]/40 p-4 flex flex-col sm:flex-row sm:items-center gap-3 text-[#1F2A2E]"
+                className="rounded-2xl bg-[#EFE0DC] border border-[#5A1E24]/30 p-4 flex flex-col sm:flex-row sm:items-center gap-3 text-[#1E2A24]"
               >
                 <div className="flex items-start gap-3 flex-1 min-w-0">
-                  <AlertCircle className="w-5 h-5 text-[#C4653F] shrink-0 mt-0.5" />
+                  <AlertCircle className="w-5 h-5 text-[#5A1E24] shrink-0 mt-0.5" />
                   <div className="text-sm leading-relaxed">
-                    <span className="font-semibold">Could not create itinerary.</span>{' '}
+                    <span className="font-semibold">Could not create plan.</span>{' '}
                     {generateError}
                   </div>
                 </div>
@@ -842,16 +858,16 @@ export default function App() {
                     type="button"
                     disabled={isGenerating}
                     onClick={() => void handleGenerate(lastAttemptInputRef.current ?? tripInput)}
-                    className="press-btn min-h-[36px] px-4 rounded-xl bg-[#14575C] hover:bg-[#0F4549] text-[#F6F0E4] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    className="press-btn min-h-[36px] px-4 rounded-full bg-[#5A1E24] hover:bg-[#46161B] text-[#EFE4CF] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`w-3.5 h-3.5 keep-light ${isGenerating ? 'animate-spin' : ''}`} />
                     <span>Retry</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setGenerateError(null)}
                     aria-label="Dismiss error"
-                    className="p-1.5 text-[#1F2A2E]/60 hover:text-[#1F2A2E] cursor-pointer"
+                    className="p-1.5 text-[#1E2A24]/60 hover:text-[#1E2A24] cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -928,7 +944,7 @@ export default function App() {
                         <Suspense
                           fallback={
                             <div className="w-full h-full flex items-center justify-center">
-                              <Globe2 className="w-20 h-20 text-[#14575C]/25" />
+                              <Globe2 className="w-20 h-20 text-[#5A1E24]/25" />
                             </div>
                           }
                         >
@@ -943,13 +959,13 @@ export default function App() {
                       </div>
 
                       <div className="text-center space-y-1 pt-1">
-                        <p className="text-sm font-semibold text-[#1F2A2E]">
-                          <span className="text-[#14575C]">{tripInput.startingCity || 'Origin'}</span>{' '}
-                          <span className="text-[#C4653F]">→</span>{' '}
-                          <span className="text-[#C4653F]">{tripInput.destination || 'Destination'}</span>
+                        <p className="text-sm font-semibold text-[#1E2A24]">
+                          <span className="text-[#5A1E24]">{tripInput.startingCity || 'Origin'}</span>{' '}
+                          <span className="text-[#B07708]">→</span>{' '}
+                          <span className="text-[#5A1E24]">{tripInput.destination || 'Destination'}</span>
                         </p>
-                        <p className="text-xs text-[#1F2A2E]/58">
-                          Drag to rotate the globe. Route updates live as you edit cities.
+                        <p className="text-xs text-[#1E2A24]/58">
+                          Drag to rotate.
                         </p>
                       </div>
                     </div>
@@ -1007,7 +1023,7 @@ export default function App() {
                 {/* 3D Route Map with animated plane or train */}
                 <Suspense
                   fallback={
-                    <div className="card-surface rounded-2xl h-[260px] flex items-center justify-center text-sm text-[#1F2A2E]/65">
+                    <div className="card-surface rounded-2xl h-[260px] flex items-center justify-center text-sm text-[#1E2A24]/65">
                       Loading 3D route map...
                     </div>
                   }
@@ -1033,29 +1049,29 @@ export default function App() {
                 />
 
                 {/* Scroll-Drawn Timeline with 3D Unfolding Day Cards */}
-                <section id="days" className="scroll-mt-20 space-y-5">
+                <section id="days" className="scroll-mt-24 space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div>
-                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A2E]">
-                        Your itinerary timeline
+                      <h2 className="font-display text-2xl sm:text-3xl text-[#1E2A24]">
+                        Day-by-day plan
                       </h2>
-                      <p className="text-sm text-[#1F2A2E]/68 mt-0.5">
-                        Scroll to trace the journey. Tap any day to unfold morning, afternoon, evening, food, stay, and travel.
+                      <p className="text-sm text-[#1E2A24]/68 mt-0.5">
+                        Tap any day to unfold activities and food.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={toggleAllDays}
-                      className="press-btn self-start sm:self-auto min-h-[38px] px-3.5 rounded-xl bg-[#F6F0E4] hover:bg-[#E4DAC7] border border-[#1F2A2E]/15 text-xs sm:text-sm font-semibold text-[#1F2A2E] inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap print:hidden"
+                      className="press-btn self-start sm:self-auto min-h-[38px] px-4 rounded-full bg-[#F6EFE0] hover:bg-[#E2D4B8] border border-[#1E2A24]/15 text-xs sm:text-sm font-semibold text-[#1E2A24] inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap print:hidden"
                     >
                       {allExpanded ? (
                         <>
-                          <ChevronsDownUp className="w-4 h-4 text-[#C4653F]" />
+                          <ChevronsDownUp className="w-4 h-4 text-[#5A1E24]" />
                           <span>Collapse all</span>
                         </>
                       ) : (
                         <>
-                          <ChevronsUpDown className="w-4 h-4 text-[#14575C]" />
+                          <ChevronsUpDown className="w-4 h-4 text-[#5A1E24]" />
                           <span>Expand all</span>
                         </>
                       )}
@@ -1073,8 +1089,8 @@ export default function App() {
                       const isActive = activeDay === day.day;
                       const activeBg = isDark
                         ? day.day % 2 === 0
-                          ? '#D9825F'
-                          : '#4FA3A5'
+                          ? '#D67A82'
+                          : '#E3A21A'
                         : theme.accentHex;
                       return (
                         <button
@@ -1085,13 +1101,13 @@ export default function App() {
                           onClick={() => jumpToDay(day.day)}
                           style={
                             isActive
-                              ? { backgroundColor: activeBg, color: isDark ? '#0F1C1E' : '#F6F0E4' }
+                              ? { backgroundColor: activeBg, color: isDark ? '#121815' : '#EFE4CF' }
                               : undefined
                           }
-                          className={`press-btn min-h-[38px] px-4 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
+                          className={`press-btn min-h-[38px] px-4 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
                             isActive
                               ? 'border-transparent'
-                              : 'bg-[#F6F0E4] text-[#1F2A2E]/80 border-[#1F2A2E]/14 hover:bg-[#E4DAC7]'
+                              : 'bg-[#F6EFE0] text-[#1E2A24]/80 border-[#1E2A24]/14 hover:bg-[#E2D4B8]'
                           }`}
                         >
                           Day {day.day}
@@ -1106,6 +1122,7 @@ export default function App() {
                         key={`${day.day}-${day.title}`}
                         day={day}
                         totalDays={itinerary.days.length}
+                        startDate={tripInput.startDate}
                         stayHint={itinerary.costBreakdown.stayNote}
                         isExpanded={Boolean(expandedDays[day.day])}
                         onToggleExpand={() =>
@@ -1125,8 +1142,8 @@ export default function App() {
           </AnimatePresence>
         </main>
 
-        {/* Complete Editorial Footer — Dark Teal #0E3B3F with Cream Text */}
-        <footer className="border-t border-[#14575C]/40 bg-[#0E3B3F] text-[#F6F0E4] print:hidden">
+        {/* Editorial Footer — Deep Oxblood #3D1318 with Paper Text */}
+        <footer className="border-t border-[#EFE4CF]/12 bg-[#3D1318] text-[#EFE4CF] print:hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               {/* About */}
@@ -1134,44 +1151,42 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigateToPage('home')}
-                  className="inline-flex items-center gap-2 font-display text-xl font-extrabold text-[#F6F0E4] cursor-pointer"
+                  className="cursor-pointer"
+                  aria-label="Nomado home"
                 >
-                  <span className="w-7 h-7 rounded-lg bg-[#14575C] text-[#F6F0E4] border border-[#F6F0E4]/20 flex items-center justify-center">
-                    <Compass className="w-3.5 h-3.5" />
-                  </span>
-                  <span>Nomado</span>
+                  <NomadoLogo variant="dark" size="sm" />
                 </button>
-                <p className="text-sm text-[#CFDCCF]/90 leading-relaxed max-w-xs">
-                  A calm, practical trip planner for journeys across India. All prices, distances, and travel times are approximate estimates — verify before booking.
+                <p className="text-sm text-[#EFE4CF]/76 max-w-xs">
+                  Calm trip planning across India. Figures are approximate.
                 </p>
               </div>
 
               {/* Quick Links */}
               <div className="space-y-3">
-                <h3 className="font-display text-sm font-bold text-[#F6F0E4]">Quick links</h3>
-                <ul className="space-y-2 text-sm text-[#CFDCCF]/90">
+                <h3 className="font-display text-base text-[#EFE4CF]">Explore</h3>
+                <ul className="space-y-2 text-sm text-[#EFE4CF]/78">
                   <li>
-                    <button type="button" onClick={() => navigateToPage('home')} className="hover:text-[#DF9576] transition-colors cursor-pointer">
+                    <button type="button" onClick={() => navigateToPage('home')} className="hover:text-[#E3A21A] transition-colors cursor-pointer">
                       Home
                     </button>
                   </li>
                   <li>
-                    <button type="button" onClick={() => navigateToPage('plan')} className="hover:text-[#DF9576] transition-colors cursor-pointer">
+                    <button type="button" onClick={() => navigateToPage('plan')} className="hover:text-[#E3A21A] transition-colors cursor-pointer">
                       Plan a trip
                     </button>
                   </li>
                   <li>
-                    <button type="button" onClick={() => navigateToPage('routes')} className="hover:text-[#DF9576] transition-colors cursor-pointer">
+                    <button type="button" onClick={() => navigateToPage('routes')} className="hover:text-[#E3A21A] transition-colors cursor-pointer">
                       Popular routes
                     </button>
                   </li>
                   <li>
-                    <button type="button" onClick={() => navigateToPage('mytrips')} className="hover:text-[#DF9576] transition-colors cursor-pointer">
+                    <button type="button" onClick={() => navigateToPage('mytrips')} className="hover:text-[#E3A21A] transition-colors cursor-pointer">
                       My Trips
                     </button>
                   </li>
                   <li>
-                    <button type="button" onClick={() => navigateToPage('settings')} className="hover:text-[#DF9576] transition-colors cursor-pointer">
+                    <button type="button" onClick={() => navigateToPage('settings')} className="hover:text-[#E3A21A] transition-colors cursor-pointer">
                       Settings
                     </button>
                   </li>
@@ -1180,8 +1195,8 @@ export default function App() {
 
               {/* Popular Routes */}
               <div className="space-y-3">
-                <h3 className="font-display text-sm font-bold text-[#F6F0E4]">Popular routes</h3>
-                <ul className="space-y-2 text-sm text-[#CFDCCF]/90">
+                <h3 className="font-display text-base text-[#EFE4CF]">Routes</h3>
+                <ul className="space-y-2 text-sm text-[#EFE4CF]/78">
                   {FOOTER_POPULAR_ROUTES.map((r) => (
                     <li key={`${r.from}-${r.to}`}>
                       <button
@@ -1197,7 +1212,7 @@ export default function App() {
                             1
                           )
                         }
-                        className="hover:text-[#DF9576] transition-colors cursor-pointer"
+                        className="hover:text-[#E3A21A] transition-colors cursor-pointer"
                       >
                         {r.from} → {r.to}
                       </button>
@@ -1206,38 +1221,38 @@ export default function App() {
                 </ul>
               </div>
 
-              {/* Contact & Legal */}
+              {/* Contact */}
               <div className="space-y-3">
-                <h3 className="font-display text-sm font-bold text-[#F6F0E4]">Contact</h3>
+                <h3 className="font-display text-base text-[#EFE4CF]">Contact</h3>
                 <a
                   href="mailto:hello@nomado.app"
-                  className="inline-flex items-center gap-2 text-sm text-[#DF9576] font-medium hover:underline"
+                  className="inline-flex items-center gap-2 text-sm text-[#E3A21A] font-medium hover:underline"
                 >
                   <Mail className="w-4 h-4 shrink-0" />
                   <span>hello@nomado.app</span>
                 </a>
-                <p className="text-xs text-[#CFDCCF]/80 leading-relaxed">
-                  Questions or route suggestions? Send a note anytime.
+                <p className="text-xs text-[#EFE4CF]/68">
+                  Route notes or feedback? Write anytime.
                 </p>
               </div>
             </div>
 
-            <div className="mt-10 pt-6 border-t border-[#F6F0E4]/14 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#CFDCCF]/80">
-              <span>© {new Date().getFullYear()} Nomado. All rights reserved.</span>
+            <div className="mt-10 pt-6 border-t border-[#EFE4CF]/14 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#EFE4CF]/68">
+              <span>© {new Date().getFullYear()} Nomado.</span>
               <div className="flex items-center gap-5">
                 <button
                   type="button"
                   onClick={() => setLegalModal('privacy')}
-                  className="hover:text-[#DF9576] transition-colors cursor-pointer"
+                  className="hover:text-[#E3A21A] transition-colors cursor-pointer"
                 >
-                  Privacy Policy
+                  Privacy
                 </button>
                 <button
                   type="button"
                   onClick={() => setLegalModal('terms')}
-                  className="hover:text-[#DF9576] transition-colors cursor-pointer"
+                  className="hover:text-[#E3A21A] transition-colors cursor-pointer"
                 >
-                  Terms of Use
+                  Terms
                 </button>
               </div>
             </div>
@@ -1275,7 +1290,7 @@ export default function App() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1F2A2E]/45 p-0 sm:p-4 print:hidden"
+              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1E2A24]/50 p-0 sm:p-4 print:hidden"
               role="dialog"
               aria-modal="true"
               aria-labelledby="nomado-edit-title"
@@ -1289,23 +1304,23 @@ export default function App() {
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 18, opacity: 0 }}
                 transition={{ duration: 0.24 }}
-                className="relative w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto bg-[#F6F0E4] border border-[#1F2A2E]/14 shadow-2xl rounded-t-3xl sm:rounded-2xl p-5 sm:p-7"
+                className="relative w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto bg-[#F6EFE0] border border-[#1E2A24]/14 shadow-2xl rounded-t-3xl sm:rounded-2xl p-5 sm:p-7"
               >
-                <div className="w-10 h-1 bg-[#1F2A2E]/18 rounded-full mx-auto mb-4 sm:hidden" />
+                <div className="w-10 h-1 bg-[#1E2A24]/18 rounded-full mx-auto mb-4 sm:hidden" />
                 <div className="flex items-center justify-between gap-3 mb-5">
                   <div>
-                    <h2 id="nomado-edit-title" className="font-display text-xl font-bold text-[#1F2A2E]">
-                      Edit your Nomado trip
+                    <h2 id="nomado-edit-title" className="font-display text-2xl text-[#1E2A24]">
+                      Edit your trip
                     </h2>
-                    <p className="text-xs text-[#1F2A2E]/68 mt-0.5">
-                      Update any step and regenerate your itinerary.
+                    <p className="text-xs text-[#1E2A24]/68 mt-0.5">
+                      Update details and regenerate.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setIsEditSheetOpen(false)}
                     aria-label="Close edit dialog"
-                    className="press-btn min-h-[38px] min-w-[38px] rounded-xl flex items-center justify-center text-[#1F2A2E]/65 hover:bg-[#EDE3D2] hover:text-[#1F2A2E] cursor-pointer"
+                    className="press-btn min-h-[38px] min-w-[38px] rounded-full flex items-center justify-center text-[#1E2A24]/65 hover:bg-[#EFE4CF] hover:text-[#1E2A24] cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>

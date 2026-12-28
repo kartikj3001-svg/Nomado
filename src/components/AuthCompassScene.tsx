@@ -30,24 +30,24 @@ function CompassModel({ reduceMotion, isDark }: { reduceMotion: boolean; isDark:
 
   return (
     <>
-      <ambientLight intensity={isDark ? 0.75 : 1.15} color={isDark ? '#B7D4D6' : '#F6F0E4'} />
-      <directionalLight position={[4, 5, 5]} intensity={isDark ? 1.4 : 1.6} color={isDark ? '#DCEEEF' : '#FFF8EA'} />
-      <directionalLight position={[-4, -2, 3]} intensity={isDark ? 0.65 : 0.7} color={isDark ? '#D9825F' : '#CFDCCF'} />
+      <ambientLight intensity={isDark ? 0.78 : 1.18} color={isDark ? '#B8C4B0' : '#F6EFE0'} />
+      <directionalLight position={[4, 5, 5]} intensity={isDark ? 1.4 : 1.6} color={isDark ? '#EFE4CF' : '#FFF8EA'} />
+      <directionalLight position={[-4, -2, 3]} intensity={isDark ? 0.65 : 0.68} color={isDark ? '#E3A21A' : '#A8B89A'} />
 
       <group ref={groupRef} scale={1.18}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.92, 0.92, 0.22, 36]} />
-          <meshStandardMaterial color={isDark ? '#4FA3A5' : '#14575C'} roughness={0.38} metalness={0.45} />
+          <meshStandardMaterial color={isDark ? '#2A1215' : '#5A1E24'} roughness={0.38} metalness={0.42} />
         </mesh>
 
         <mesh position={[0, 0, 0.11]}>
           <torusGeometry args={[0.88, 0.065, 14, 48]} />
-          <meshStandardMaterial color={isDark ? '#D9825F' : '#C4653F'} roughness={0.32} metalness={0.55} />
+          <meshStandardMaterial color="#E3A21A" roughness={0.32} metalness={0.55} />
         </mesh>
 
         <mesh position={[0, 1.04, 0]}>
           <torusGeometry args={[0.14, 0.032, 10, 24]} />
-          <meshStandardMaterial color={isDark ? '#D9825F' : '#C4653F'} roughness={0.35} metalness={0.55} />
+          <meshStandardMaterial color="#E3A21A" roughness={0.35} metalness={0.55} />
         </mesh>
 
         <mesh position={[0, 0, 0.112]} rotation={[Math.PI / 2, 0, 0]}>
@@ -58,22 +58,22 @@ function CompassModel({ reduceMotion, isDark }: { reduceMotion: boolean; isDark:
         <group ref={needleRef} position={[0, 0, 0.15]} rotation={[Math.PI / 2, 0, 0]}>
           <mesh position={[0, 0, -0.28]} rotation={[-Math.PI / 2, 0, 0]}>
             <coneGeometry args={[0.075, 0.54, 4]} />
-            <meshStandardMaterial color={isDark ? '#D9825F' : '#C4653F'} roughness={0.3} metalness={0.3} />
+            <meshStandardMaterial color={isDark ? '#E3A21A' : '#5A1E24'} roughness={0.3} metalness={0.3} />
           </mesh>
           <mesh position={[0, 0, 0.28]} rotation={[Math.PI / 2, 0, 0]}>
             <coneGeometry args={[0.075, 0.54, 4]} />
-            <meshStandardMaterial color={isDark ? '#4FA3A5' : '#14575C'} roughness={0.3} metalness={0.3} />
+            <meshStandardMaterial color={isDark ? '#8EA380' : '#4A5F46'} roughness={0.3} metalness={0.3} />
           </mesh>
           <mesh>
             <cylinderGeometry args={[0.07, 0.07, 0.08, 16]} />
-            <meshStandardMaterial color="#C89B54" roughness={0.25} metalness={0.7} />
+            <meshStandardMaterial color="#E3A21A" roughness={0.25} metalness={0.7} />
           </mesh>
         </group>
 
         <mesh position={[0, 0, 0.15]}>
           <circleGeometry args={[0.82, 36]} />
           <meshStandardMaterial
-            color="#E8F1EE"
+            color="#EFE4CF"
             transparent
             opacity={0.14}
             roughness={0.1}

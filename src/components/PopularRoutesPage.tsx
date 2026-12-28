@@ -85,34 +85,33 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6"
     >
       {/* Heading */}
-      <div className="space-y-2">
-        <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#1F2A2E] tracking-tight">
+      <div className="space-y-1.5">
+        <h1 className="font-display text-3xl sm:text-4xl text-[#1E2A24] tracking-tight">
           Popular routes
         </h1>
-        <p className="text-sm sm:text-base text-[#1F2A2E]/75 max-w-2xl leading-relaxed">
-          Browse {POPULAR_ROUTES.length} travel routes across India grouped by region and setting — not a ranking. Flip any card to see booking links and details. All distances and travel times are{' '}
-          <strong className="text-[#1F2A2E] font-semibold">approximate</strong>.
+        <p className="text-sm sm:text-base text-[#1E2A24]/72 max-w-2xl">
+          {POPULAR_ROUTES.length} routes across India, not a ranking. Flip any card to book. Figures are approximate.
         </p>
       </div>
 
       {/* Filters Panel */}
       <div className="card-surface rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#1F2A2E]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#1E2A24]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => updateFilter(() => setSearchQuery(e.target.value))}
-            placeholder="Search by starting city or destination (e.g. Jaipur, Goa, Leh)..."
+            placeholder="Search city or destination (Jaipur, Goa, Leh)..."
             aria-label="Search popular routes"
-            className="w-full min-h-[44px] pl-10 pr-10 rounded-xl bg-[#EDE3D2] border border-[#1F2A2E]/16 text-[#1F2A2E] placeholder:text-[#1F2A2E]/48 text-sm focus:outline-none focus:border-[#14575C]"
+            className="w-full min-h-[44px] pl-10 pr-10 rounded-full bg-[#EFE4CF] border border-[#1E2A24]/16 text-[#1E2A24] placeholder:text-[#1E2A24]/45 text-sm focus:outline-none focus:border-[#5A1E24]"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => updateFilter(() => setSearchQuery(''))}
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#1F2A2E]/55 hover:text-[#1F2A2E] cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#1E2A24]/55 hover:text-[#1E2A24] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -121,7 +120,7 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
 
         {/* Region Filter Buttons */}
         <div className="space-y-2">
-          <span className="text-xs font-semibold text-[#1F2A2E]/70 block">Region</span>
+          <span className="text-xs font-semibold text-[#1E2A24]/70 block">Region</span>
           <div className="flex flex-wrap gap-2">
             {(['All', ...ROUTE_REGIONS] as const).map((reg) => {
               const active = regionFilter === reg;
@@ -130,10 +129,10 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
                   key={reg}
                   type="button"
                   onClick={() => updateFilter(() => setRegionFilter(reg))}
-                  className={`press-btn min-h-[36px] px-3.5 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer whitespace-nowrap ${
+                  className={`press-btn min-h-[36px] px-4 rounded-full text-xs sm:text-sm font-semibold border cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-[#14575C] text-[#F6F0E4] border-transparent'
-                      : 'bg-[#EDE3D2] text-[#1F2A2E]/84 border-[#1F2A2E]/14 hover:bg-[#CFDCCF]'
+                      ? 'bg-[#5A1E24] text-[#EFE4CF] border-transparent'
+                      : 'bg-[#E2D4B8] text-[#1E2A24]/82 border-[#1E2A24]/14 hover:bg-[#A8B89A]/45'
                   }`}
                 >
                   {reg}
@@ -146,15 +145,15 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
         {/* Type Filter Buttons */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div className="space-y-2">
-            <span className="text-xs font-semibold text-[#1F2A2E]/70 block">Type</span>
+            <span className="text-xs font-semibold text-[#1E2A24]/70 block">Type</span>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => updateFilter(() => setTypeFilter('All'))}
-                className={`press-btn min-h-[36px] px-3.5 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer whitespace-nowrap ${
+                className={`press-btn min-h-[36px] px-4 rounded-full text-xs sm:text-sm font-semibold border cursor-pointer whitespace-nowrap ${
                   typeFilter === 'All'
-                    ? 'bg-[#C4653F] text-[#F6F0E4] border-transparent'
-                    : 'bg-[#EDE3D2] text-[#1F2A2E]/84 border-[#1F2A2E]/14 hover:border-[#C4653F]/45'
+                    ? 'bg-[#E3A21A] text-[#1E2A24] border-transparent'
+                    : 'bg-[#E2D4B8] text-[#1E2A24]/82 border-[#1E2A24]/14 hover:border-[#E3A21A]'
                 }`}
               >
                 All types
@@ -166,10 +165,10 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
                     key={t.value}
                     type="button"
                     onClick={() => updateFilter(() => setTypeFilter(t.value))}
-                    className={`press-btn min-h-[36px] px-3.5 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer whitespace-nowrap ${
+                    className={`press-btn min-h-[36px] px-4 rounded-full text-xs sm:text-sm font-semibold border cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'bg-[#C4653F] text-[#F6F0E4] border-transparent'
-                        : 'bg-[#EDE3D2] text-[#1F2A2E]/84 border-[#1F2A2E]/14 hover:border-[#C4653F]/45'
+                        ? 'bg-[#E3A21A] text-[#1E2A24] border-transparent'
+                        : 'bg-[#E2D4B8] text-[#1E2A24]/82 border-[#1E2A24]/14 hover:border-[#E3A21A]'
                     }`}
                   >
                     {t.label}
@@ -179,15 +178,15 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-xs sm:text-sm text-[#1F2A2E]/70 tabular-nums">
+          <div className="flex items-center gap-3 text-xs sm:text-sm text-[#1E2A24]/70 tabular-nums">
             <span>
-              Showing {filtered.length === 0 ? 0 : startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, filtered.length)} of {filtered.length} routes
+              {filtered.length === 0 ? 0 : startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, filtered.length)} of {filtered.length}
             </span>
             {(searchQuery || regionFilter !== 'All' || typeFilter !== 'All') && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-[#C4653F] font-semibold hover:underline cursor-pointer"
+                className="text-[#5A1E24] font-semibold hover:underline cursor-pointer"
               >
                 Reset
               </button>
@@ -199,13 +198,13 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
       {/* Routes 3D Flip Card Grid */}
       {pageItems.length === 0 ? (
         <div className="card-surface rounded-2xl p-10 text-center space-y-3">
-          <p className="font-display text-xl font-bold text-[#1F2A2E]">
-            No routes match those filters
+          <p className="font-display text-xl text-[#1E2A24]">
+            No matching routes
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="press-btn min-h-[42px] px-5 rounded-xl bg-[#14575C] text-[#F6F0E4] text-sm font-semibold cursor-pointer"
+            className="press-btn min-h-[42px] px-6 rounded-full bg-[#5A1E24] hover:bg-[#46161B] text-[#EFE4CF] text-sm font-semibold cursor-pointer"
           >
             Clear filters
           </button>
@@ -227,7 +226,7 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
                   <div className="flip-perspective w-full h-full">
                     <div className={`flip-inner ${isFlipped ? 'is-flipped' : ''}`}>
                       {/* FRONT FACE */}
-                      <article className="flip-face absolute inset-0 card-surface rounded-2xl overflow-hidden flex flex-col justify-between bg-[#F6F0E4]">
+                      <article className="flip-face absolute inset-0 card-surface rounded-2xl overflow-hidden flex flex-col justify-between bg-[#F6EFE0]">
                         <div>
                           <DestinationPhoto
                             destination={route.to}
@@ -235,38 +234,38 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
                           />
                           <div className="p-4 sm:p-5 space-y-2.5">
                             <div className="flex items-center justify-between gap-2 text-xs font-medium">
-                              <span className="text-[#14575C] font-semibold">
+                              <span className="text-[#5A1E24] font-semibold">
                                 {route.region} · {route.type.charAt(0).toUpperCase() + route.type.slice(1)}
                               </span>
-                              <span className="text-[#1F2A2E]/55">Approx. figures</span>
+                              <span className="text-[#1E2A24]/55">Approx.</span>
                             </div>
 
-                            <h2 className="font-display text-xl font-bold text-[#1F2A2E] leading-snug">
-                              {route.from} <span className="text-[#C4653F]">→</span> {route.to}
+                            <h2 className="font-display text-xl text-[#1E2A24] leading-snug">
+                              {route.from} <span className="text-[#B07708]">→</span> {route.to}
                             </h2>
 
-                            <dl className="grid grid-cols-2 gap-1.5 text-xs text-[#1F2A2E]/80">
+                            <dl className="grid grid-cols-2 gap-1.5 text-xs text-[#1E2A24]/80">
                               <div className="flex items-center gap-1.5">
-                                <Route className="w-3.5 h-3.5 text-[#C4653F] shrink-0" />
+                                <Route className="w-3.5 h-3.5 text-[#5A1E24] shrink-0" />
                                 <dd className="tabular-nums truncate">~{route.approxDistanceKm.toLocaleString('en-IN')} km</dd>
                               </div>
                               <div className="flex items-center gap-1.5">
-                                <Clock className="w-3.5 h-3.5 text-[#14575C] shrink-0" />
+                                <Clock className="w-3.5 h-3.5 text-[#8F6309] shrink-0" />
                                 <dd className="truncate">{route.approxTravelTime}</dd>
                               </div>
                               <div className="col-span-2 flex items-center gap-1.5">
-                                <CalendarDays className="w-3.5 h-3.5 text-[#4E6E5D] shrink-0" />
-                                <dd className="truncate">Best season: {route.bestSeason}</dd>
+                                <CalendarDays className="w-3.5 h-3.5 text-[#4A5F46] shrink-0" />
+                                <dd className="truncate">Best: {route.bestSeason}</dd>
                               </div>
                             </dl>
                           </div>
                         </div>
 
-                        <div className="px-4 sm:px-5 pb-4 pt-2 flex items-center gap-2 border-t border-[#1F2A2E]/8">
+                        <div className="px-4 sm:px-5 pb-4 pt-2 flex items-center gap-2 border-t border-[#1E2A24]/8">
                           <button
                             type="button"
                             onClick={() => onPlanRoute(route)}
-                            className="press-btn flex-1 min-h-[42px] px-4 rounded-xl bg-[#14575C] hover:bg-[#0F4549] text-[#F6F0E4] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                            className="press-btn flex-1 min-h-[42px] px-4 rounded-full bg-[#5A1E24] hover:bg-[#46161B] text-[#EFE4CF] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
                           >
                             <span>Plan this trip</span>
                             <ArrowRight className="w-4 h-4" />
@@ -275,7 +274,7 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
                             type="button"
                             onClick={() => toggleFlip(route.id)}
                             aria-label={`Flip card for ${route.from} to ${route.to} details and booking`}
-                            className="press-btn min-h-[42px] px-3 rounded-xl bg-[#EDE3D2] hover:bg-[#CFDCCF] border border-[#1F2A2E]/14 text-[#14575C] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                            className="press-btn min-h-[42px] px-3.5 rounded-full bg-[#E2D4B8] hover:bg-[#A8B89A]/45 border border-[#1E2A24]/14 text-[#5A1E24] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                           >
                             <Info className="w-3.5 h-3.5" />
                             <span>Book</span>
@@ -284,14 +283,14 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
                       </article>
 
                       {/* BACK FACE */}
-                      <article className="flip-face flip-back absolute inset-0 rounded-2xl overflow-hidden bg-[#14575C] text-[#F6F0E4] border border-[#0E3B3F] shadow-lg flex flex-col justify-between p-5">
+                      <article className="flip-face flip-back absolute inset-0 rounded-2xl overflow-hidden bg-[#5A1E24] text-[#EFE4CF] border border-[#3D1318] shadow-lg flex flex-col justify-between p-5">
                         <div className="space-y-4">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <span className="text-xs font-semibold text-[#CFDCCF]">
+                              <span className="text-xs font-semibold text-[#E3A21A]">
                                 {route.region} · {route.type.charAt(0).toUpperCase() + route.type.slice(1)}
                               </span>
-                              <h3 className="font-display text-2xl font-bold text-[#F6F0E4] leading-snug mt-0.5">
+                              <h3 className="font-display text-2xl text-[#EFE4CF] leading-snug mt-0.5">
                                 {route.from} → {route.to}
                               </h3>
                             </div>
@@ -299,52 +298,52 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
                               type="button"
                               onClick={() => toggleFlip(route.id)}
                               aria-label="Flip back to photo"
-                              className="press-btn min-h-[36px] min-w-[36px] rounded-xl bg-[#0E3B3F]/75 hover:bg-[#0E3B3F] text-[#F6F0E4] flex items-center justify-center cursor-pointer shrink-0"
+                              className="press-btn min-h-[36px] min-w-[36px] rounded-full bg-[#3D1318]/75 hover:bg-[#3D1318] text-[#EFE4CF] flex items-center justify-center cursor-pointer shrink-0"
                             >
                               <RotateCw className="w-4 h-4" />
                             </button>
                           </div>
 
                           <div className="grid grid-cols-2 gap-2.5 text-xs">
-                            <div className="rounded-xl bg-[#0E3B3F]/55 p-3 border border-[#F6F0E4]/10">
-                              <span className="text-[#CFDCCF] block">Suggested length</span>
-                              <strong className="text-sm font-bold text-[#F6F0E4] tabular-nums">
+                            <div className="rounded-xl bg-[#3D1318]/55 p-3 border border-[#EFE4CF]/12">
+                              <span className="text-[#E2D4B8] block">Suggested</span>
+                              <strong className="text-sm font-bold text-[#EFE4CF] tabular-nums">
                                 {route.suggestedDays} days
                               </strong>
                             </div>
-                            <div className="rounded-xl bg-[#0E3B3F]/55 p-3 border border-[#F6F0E4]/10">
-                              <span className="text-[#CFDCCF] block">Starter budget</span>
-                              <strong className="text-sm font-bold text-[#F6F0E4] tabular-nums">
+                            <div className="rounded-xl bg-[#3D1318]/55 p-3 border border-[#EFE4CF]/12">
+                              <span className="text-[#E2D4B8] block">Starter budget</span>
+                              <strong className="text-sm font-bold text-[#EFE4CF] tabular-nums">
                                 Est. {formatInr(route.suggestedBudgetInr)}
                               </strong>
                             </div>
-                            <div className="rounded-xl bg-[#0E3B3F]/55 p-3 border border-[#F6F0E4]/10">
-                              <span className="text-[#CFDCCF] block">Best season</span>
-                              <strong className="text-xs font-semibold text-[#F6F0E4]">
+                            <div className="rounded-xl bg-[#3D1318]/55 p-3 border border-[#EFE4CF]/12">
+                              <span className="text-[#E2D4B8] block">Best season</span>
+                              <strong className="text-xs font-semibold text-[#EFE4CF]">
                                 {route.bestSeason}
                               </strong>
                             </div>
-                            <div className="rounded-xl bg-[#0E3B3F]/55 p-3 border border-[#F6F0E4]/10">
-                              <span className="text-[#CFDCCF] block">Approx. distance</span>
-                              <strong className="text-xs font-semibold text-[#F6F0E4] tabular-nums">
+                            <div className="rounded-xl bg-[#3D1318]/55 p-3 border border-[#EFE4CF]/12">
+                              <span className="text-[#E2D4B8] block">Distance</span>
+                              <strong className="text-xs font-semibold text-[#EFE4CF] tabular-nums">
                                 ~{route.approxDistanceKm.toLocaleString('en-IN')} km ({route.approxTravelTime})
                               </strong>
                             </div>
                           </div>
 
                           <div className="space-y-2">
-                            <p className="text-[11px] font-semibold text-[#CFDCCF]">
-                              Official booking links (new tab)
+                            <p className="text-[11px] font-semibold text-[#E2D4B8]">
+                              Official booking links
                             </p>
                             <BookingLinks destination={route.to} compact />
                           </div>
                         </div>
 
-                        <div className="pt-3 flex items-center gap-2 border-t border-[#F6F0E4]/15">
+                        <div className="pt-3 flex items-center gap-2 border-t border-[#EFE4CF]/15">
                           <button
                             type="button"
                             onClick={() => onPlanRoute(route)}
-                            className="press-btn flex-1 min-h-[42px] px-4 rounded-xl bg-[#F6F0E4] hover:bg-[#EDE3D2] text-[#14575C] text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+                            className="press-btn flex-1 min-h-[42px] px-4 rounded-full bg-[#E3A21A] hover:bg-[#F0BC4D] text-[#1E2A24] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
                           >
                             <span>Plan this trip</span>
                             <ArrowRight className="w-4 h-4" />
@@ -352,7 +351,7 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
                           <button
                             type="button"
                             onClick={() => toggleFlip(route.id)}
-                            className="press-btn min-h-[42px] px-3 rounded-xl border border-[#F6F0E4]/35 text-[#F6F0E4] text-xs font-semibold cursor-pointer hover:bg-[#0E3B3F]/50"
+                            className="press-btn min-h-[42px] px-4 rounded-full border border-[#EFE4CF]/35 text-[#EFE4CF] text-xs font-semibold cursor-pointer hover:bg-[#3D1318]/50"
                           >
                             Photo
                           </button>
@@ -378,10 +377,10 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
               setFlippedMap({});
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="press-btn min-h-[40px] px-3.5 rounded-xl bg-[#F6F0E4] hover:bg-[#CFDCCF] border border-[#1F2A2E]/16 text-[#1F2A2E] text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+            className="press-btn min-h-[40px] px-4 rounded-full bg-[#F6EFE0] hover:bg-[#A8B89A]/45 border border-[#1E2A24]/16 text-[#1E2A24] text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>Previous</span>
+            <span>Prev</span>
           </button>
 
           <div className="flex items-center gap-1.5 flex-wrap justify-center">
@@ -398,10 +397,10 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   aria-current={active ? 'page' : undefined}
-                  className={`press-btn min-h-[38px] min-w-[38px] rounded-xl text-sm font-semibold tabular-nums cursor-pointer ${
+                  className={`press-btn min-h-[38px] min-w-[38px] rounded-full text-sm font-semibold tabular-nums cursor-pointer ${
                     active
-                      ? 'bg-[#14575C] text-[#F6F0E4]'
-                      : 'bg-[#F6F0E4] text-[#1F2A2E]/82 border border-[#1F2A2E]/14 hover:bg-[#CFDCCF]'
+                      ? 'bg-[#5A1E24] text-[#EFE4CF]'
+                      : 'bg-[#F6EFE0] text-[#1E2A24]/82 border border-[#1E2A24]/14 hover:bg-[#A8B89A]/45'
                   }`}
                 >
                   {p}
@@ -418,7 +417,7 @@ export function PopularRoutesPage({ onPlanRoute, reduceMotion = false }: Popular
               setFlippedMap({});
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="press-btn min-h-[40px] px-3.5 rounded-xl bg-[#F6F0E4] hover:bg-[#CFDCCF] border border-[#1F2A2E]/16 text-[#1F2A2E] text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+            className="press-btn min-h-[40px] px-4 rounded-full bg-[#F6EFE0] hover:bg-[#A8B89A]/45 border border-[#1E2A24]/16 text-[#1E2A24] text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
           >
             <span>Next</span>
             <ChevronRight className="w-4 h-4" />

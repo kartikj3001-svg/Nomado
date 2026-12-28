@@ -8,6 +8,8 @@ export interface TripInput {
   budgetInr: number;
   travelStyle: TravelStyle;
   foodPreference: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface ActivitySlot {

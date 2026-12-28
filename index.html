@@ -3,25 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nomado — Trip Planner</title>
-    <meta
-      name="description"
-      content="Plan trips across India with day-by-day itineraries, honest INR cost estimates, budget warnings, popular routes, and official booking links."
-    />
-    <meta property="og:title" content="Nomado — Trip Planner" />
-    <meta
-      property="og:description"
-      content="Plan trips across India with day-by-day itineraries, honest INR cost estimates, budget warnings, popular routes, and official booking links."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" id="nomado-theme-color" content="#EFE4CF" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <title>Nomado | Plan your India trip</title>
+    <meta name="description" content="Editorial India trip planner with real destination photos, dates, INR budgets, and official booking links." />
+    <meta property="og:title" content="Nomado | Plan your India trip" />
+    <meta property="og:description" content="Editorial India trip planner with real destination photos, dates, INR budgets, and official booking links." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <meta name="theme-color" content="#EDE3D2" id="nomado-theme-color" />
     <script>
       (function () {
         try {
@@ -33,22 +27,19 @@
               theme = parsed.theme;
             }
           }
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = theme === 'dark' || (theme === 'system' && prefersDark);
+          var isDark =
+            theme === 'dark' ||
+            (theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           if (isDark) {
             document.documentElement.classList.add('dark');
-            document.documentElement.style.backgroundColor = '#0F1C1E';
             var meta = document.getElementById('nomado-theme-color');
-            if (meta) meta.setAttribute('content', '#0F1C1E');
-          } else {
-            document.documentElement.classList.remove('dark');
-            document.documentElement.style.backgroundColor = '#EDE3D2';
+            if (meta) meta.setAttribute('content', '#121815');
           }
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-[#EDE3D2] text-[#1F2A2E] dark:bg-[#0F1C1E] dark:text-[#EDE3D2] antialiased selection:bg-[#14575C]/20 dark:selection:bg-[#4FA3A5]/30 selection:text-[#1F2A2E] dark:selection:text-[#EDE3D2]">
+  <body class="bg-[#EFE4CF] text-[#1E2A24] dark:bg-[#121815] dark:text-[#EFE4CF] antialiased selection:bg-[#E3A21A]/30 selection:text-[#1E2A24] dark:selection:text-[#EFE4CF]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

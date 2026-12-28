@@ -56,20 +56,20 @@ export function BookingLinks({
           rel="noopener noreferrer"
           title={`Open ${provider} in a new tab`}
           onClick={(e) => e.stopPropagation()}
-          className={`press-btn group flex items-center justify-between gap-2 rounded-xl border border-[#1F2A2E]/16 bg-[#EDE3D2] hover:bg-[#CFDCCF] hover:border-[#14575C]/45 text-[#1F2A2E] whitespace-nowrap ${
+          className={`press-btn group flex items-center justify-between gap-2 rounded-full border border-[#1E2A24]/16 bg-[#E2D4B8] hover:bg-[#A8B89A]/45 hover:border-[#5A1E24]/40 text-[#1E2A24] whitespace-nowrap ${
             compact
-              ? 'min-h-[38px] px-2.5 text-[11px] font-semibold'
-              : 'min-h-[42px] px-3.5 text-xs sm:text-sm font-semibold'
+              ? 'min-h-[38px] px-3 text-[11px] font-semibold'
+              : 'min-h-[42px] px-4 text-xs sm:text-sm font-semibold'
           }`}
         >
           <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
             <Icon
-              className={`${compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-[#14575C] shrink-0`}
+              className={`${compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-[#5A1E24] shrink-0`}
             />
             <span className="truncate">{label}</span>
           </span>
           <ExternalLink
-            className={`${compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} text-[#1F2A2E]/45 group-hover:text-[#14575C] shrink-0 transition-colors`}
+            className={`${compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} text-[#1E2A24]/45 group-hover:text-[#5A1E24] shrink-0 transition-colors`}
           />
         </a>
       ))}
